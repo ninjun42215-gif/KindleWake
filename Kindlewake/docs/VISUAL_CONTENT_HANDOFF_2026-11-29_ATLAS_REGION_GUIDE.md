@@ -16,7 +16,7 @@ This turns the existing 31-region world catalogue into readable, browsable in-ga
 - Parent branch: `art/cartographic-world-atlas-details-2026-11-23`
 - Parent branch head at child creation: `914abbc32dd8f43c9c2d61e181e86d7800bae0b3`
 - Child branch: `art/atlas-region-field-guide-2026-11-29`
-- Child PR: pending creation after this handoff commit.
+- Child PR: [#190 — Add data-driven regional field guide to the seven-continent atlas](https://github.com/ninjun42215-gif/KindleWake/pull/190).
 
 This is intentionally stacked on #176 because it extends the same campaign atlas layout. Review/integrate the child only after #176 is reconciled. It does not target main directly.
 
