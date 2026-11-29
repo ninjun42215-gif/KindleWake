@@ -10,6 +10,7 @@ const GameDataScript = preload("res://scripts/core/game_data.gd")
 const BattleControllerScript = preload("res://scripts/battle/battle_controller.gd")
 var failures := 0
 var checks := 0
+var emitted_outcomes: Array = []
 func _initialize() -> void:
  var locations_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/locations.json"))
  var aurelmont: Dictionary = locations_data.get("maps", {}).get("aurelmont", {})
@@ -134,6 +135,10 @@ func _initialize() -> void:
  _check(Chronicle.is_unlocked(founder_gate),"Chronicle unlocks after the complete late-life sequence")
  _test_burn_status_death_advances_turn()
  _test_restore_recovers_dead_active_unit()
+ _test_status_death_defeats_enemy_commander()
+ _test_status_death_defeats_protagonist()
+ _test_restore_terminal_commander_death()
+ _test_restore_terminal_protagonist_death()
  print("Campaign continuity checks: %d   Failures: %d" % [checks,failures])
  quit(1 if failures > 0 else 0)
 func _test_burn_status_death_advances_turn() -> void:
@@ -203,6 +208,108 @@ func _test_restore_recovers_dead_active_unit() -> void:
   var recovered_active = stale_restored.active_unit()
   _check(stale_restored.result == "","non-terminal defeated active unit does not end the restored battle")
   _check(recovered_active != null and recovered_active.is_alive() and recovered_active.id != victim.id,"battle restore advances from a defeated active unit to a living combatant")
+ data.free()
+
+func _new_terminal_status_controller(data: Node, seed: int):
+ var controller = BattleControllerScript.new()
+ controller.setup(data.battle_def("battle_01"),data.as_db(),seed)
+ return controller
+
+func _find_terminal_status_unit(controller, team: String, protagonist: bool, commander: bool):
+ for candidate in controller.units:
+  if candidate.team != team:
+   continue
+  if protagonist and not candidate.is_protagonist:
+   continue
+  if commander and not candidate.is_commander:
+   continue
+  return candidate
+ return null
+
+func _prime_terminal_burn(controller, victim) -> void:
+ for unit in controller.units:
+  unit.ctb = 1000.0
+ victim.ctb = 0.0
+ victim.statuses["burn"] = {"turns":1,"damage":victim.hp}
+
+func _record_battle_end(outcome: String) -> void:
+ emitted_outcomes.append(outcome)
+
+func _test_status_death_defeats_enemy_commander() -> void:
+ var data: Node = GameDataScript.new()
+ data.reload()
+ var controller = _new_terminal_status_controller(data,90213)
+ var commander = _find_terminal_status_unit(controller,"enemy",false,true)
+ _check(commander != null,"battle fixture contains an enemy commander for terminal burn victory")
+ if commander != null:
+  _check(controller.def.get("victory",[]).has("defeat_commander"),"commander fixture enables the authored defeat-commander victory rule")
+  _prime_terminal_burn(controller,commander)
+  emitted_outcomes.clear()
+  controller.battle_ended.connect(_record_battle_end)
+  controller.begin()
+  _check(controller.result == "victory","lethal start-of-turn burn on the enemy commander wins the battle")
+  _check(emitted_outcomes.size() == 1 and emitted_outcomes[0] == "victory","commander status death emits exactly one victory outcome")
+  _check(controller.turn_count == 1 and controller.active_id == commander.id,"commander victory stops the queue without advancing another turn")
+ data.free()
+
+func _test_status_death_defeats_protagonist() -> void:
+ var data: Node = GameDataScript.new()
+ data.reload()
+ var controller = _new_terminal_status_controller(data,90214)
+ var protagonist = _find_terminal_status_unit(controller,"player",true,false)
+ _check(protagonist != null,"battle fixture contains the player protagonist for terminal burn defeat")
+ if protagonist != null:
+  _prime_terminal_burn(controller,protagonist)
+  emitted_outcomes.clear()
+  controller.battle_ended.connect(_record_battle_end)
+  controller.begin()
+  _check(controller.result == "defeat","lethal start-of-turn burn on the protagonist defeats the company")
+  _check(emitted_outcomes.size() == 1 and emitted_outcomes[0] == "defeat","protagonist status death emits exactly one defeat outcome")
+  _check(controller.turn_count == 1 and controller.active_id == protagonist.id,"protagonist defeat stops the queue without advancing another turn")
+ data.free()
+
+func _test_restore_terminal_commander_death() -> void:
+ var data: Node = GameDataScript.new()
+ data.reload()
+ var source = _new_terminal_status_controller(data,90215)
+ var commander = _find_terminal_status_unit(source,"enemy",false,true)
+ _check(commander != null,"battle fixture contains an enemy commander for terminal snapshot recovery")
+ if commander != null:
+  source.active_id = commander.id
+  source.turn_count = 7
+  commander.hp = 0
+  var snapshot: Dictionary = source.to_dict()
+  var restored = BattleControllerScript.new()
+  emitted_outcomes.clear()
+  restored.battle_ended.connect(_record_battle_end)
+  var restored_ok: bool = restored.restore(data.battle_def("battle_01"),data.as_db(),snapshot)
+  _check(restored_ok,"restore accepts a legacy snapshot with a defeated enemy commander")
+  if restored_ok:
+   _check(restored.result == "victory","restore resolves a defeated commander as victory under the authored rule")
+   _check(emitted_outcomes.size() == 1 and emitted_outcomes[0] == "victory","terminal commander snapshot emits exactly one victory outcome")
+   _check(restored.turn_count == 7 and restored.active_id == commander.id,"terminal commander restore preserves the saved turn and does not advance the queue")
+ data.free()
+
+func _test_restore_terminal_protagonist_death() -> void:
+ var data: Node = GameDataScript.new()
+ data.reload()
+ var source = _new_terminal_status_controller(data,90216)
+ var protagonist = _find_terminal_status_unit(source,"player",true,false)
+ _check(protagonist != null,"battle fixture contains the protagonist for terminal snapshot recovery")
+ if protagonist != null:
+  source.active_id = protagonist.id
+  source.turn_count = 9
+  protagonist.hp = 0
+  var snapshot: Dictionary = source.to_dict()
+  var restored = BattleControllerScript.new()
+  emitted_outcomes.clear()
+  restored.battle_ended.connect(_record_battle_end)
+  var restored_ok: bool = restored.restore(data.battle_def("battle_01"),data.as_db(),snapshot)
+  _check(restored_ok,"restore accepts a legacy snapshot with a defeated protagonist")
+  if restored_ok:
+   _check(restored.result == "defeat","restore resolves a defeated protagonist as defeat")
+   _check(emitted_outcomes.size() == 1 and emitted_outcomes[0] == "defeat","terminal protagonist snapshot emits exactly one defeat outcome")
+   _check(restored.turn_count == 9 and restored.active_id == protagonist.id,"terminal protagonist restore preserves the saved turn and does not advance the queue")
  data.free()
 
 func _check(ok: bool, label: String) -> void:
