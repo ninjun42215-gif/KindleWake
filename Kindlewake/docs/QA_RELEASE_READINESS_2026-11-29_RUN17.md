@@ -122,7 +122,32 @@ Head: `d030c1c84eaab8b862b5d602e0ece439f7e65914`; 3 ahead / 0 behind parent #176
 
 Only [Workflow YAML Lint #46239648999](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46239648999) has run and passed on this exact head. The PR body explicitly states that Godot import/headless smoke, editor screenshots, Android touch scrolling, imported texture size/VRAM and frame pacing have **not** been executed. Keep it stacked on #176 and draft. Its tests should be run on the exact child head after parent reconciliation; do not reuse the parent's earlier APK or checks.
 
-## 6. Release workflow and artifact provenance
+## 6. Save/load and migration branch audit
+
+The current open save-integrity queue includes several useful fixes, but not all branches are based on the current main SHA. Old green workflows must not be treated as current-main verification.
+
+| PR | Head | Base relationship | Latest recorded checks |
+|---|---|---|---|
+| [#151 battle resume](https://github.com/ninjun42215-gif/KindleWake/pull/151) | `e1908f83a01909177b0b72de72499030480b8b8d` | 9 ahead / 98 behind current main; GitHub reports not mergeable | Older Build Android APK, Health, YAML and Version Sync runs passed, but they are against a stale base and are not current-main evidence |
+| [#160 malformed empire save](https://github.com/ninjun42215-gif/KindleWake/pull/160) | `6714affbb57235e768383da39b4b1e65827999bd` | 6 ahead / 5 behind current main | Health #44230871566, YAML #44230871619 and Version Sync #44230871119 passed; Android #44230871352 failed |
+| [#166 Chronicle dynasty normalization](https://github.com/ninjun42215-gif/KindleWake/pull/166) | `fbbfbaf271136798bd3d9113c8145305188862c3` | 7 ahead / 0 behind current main | Health #44455397655, Version Sync #44455397802 and YAML #44455397708 passed; Android #44455397723 failed |
+| [#168 optional appearance guard](https://github.com/ninjun42215-gif/KindleWake/pull/168) | `e33a591ba5e08a9802499e9e5979d81ea990c0cc` | 7 ahead / 0 behind current main | YAML #44666027411, Health #44666027413 and Version Sync #44666027416 passed; Android #44666027582 failed |
+| [#179 garrison/reserve integrity](https://github.com/ninjun42215-gif/KindleWake/pull/179) | `b7e1cb61bd7cc5c0e19f67d76e318b3c5d74973f` | 4 ahead / 0 behind current main | Health #46103663027, YAML #46103663011 and Version Sync #46103663003 passed; Android #46103663059 failed |
+| [#184 companion quest normalization](https://github.com/ninjun42215-gif/KindleWake/pull/184) | `fab926e41b0f7476894478de5e4de27eabbeb94e` | 11 ahead / 0 behind parent #179 | Health #46103982665, YAML #46103982784 and Version Sync #46103982687 passed; Android #46103982669 failed |
+
+### Duplicate empire-state guard branches
+
+PR #156 and PR #160 both implement the malformed `empire_state` restore guard and touch `scripts/core/region_save_state.gd` plus `tests/run_tests.gd`. #156 is based on main SHA `8c512a063f6ef63c88f33489d118cad6b0a29c6c`; #160 is a later port based on `751b2f3f6b1104aa30e107659094ae2e221dbe3d`. Their branches have diverged (89 ahead / 8 behind when comparing #156 head to #160 head), so do not merge both or cherry-pick the same guard twice. QA comment [#7254486977](https://github.com/ninjun42215-gif/KindleWake/pull/160#issuecomment-7254486977) asks owners to consolidate into one current-main candidate with the strongest regression assertions.
+
+### Shared build-test runner file
+
+PR #168 and PR #179 both modify `Kindlewake/tools/build_apk.py`:
+- #168 adds `test_character_sheet_persistence.gd` to the strict persistence-test runner.
+- #179 adds `test_empire_development_integrity.gd` to the campaign test list.
+
+The current insertions are in different locations and no textual conflict is demonstrated, but both changes must survive integration. QA comment [#7254478080](https://github.com/ninjun42215-gif/KindleWake/pull/168#issuecomment-7254478080) requests a combined current-main strict run proving both suites execute. PR #184 remains stacked on #179 and must not be integrated independently.
+
+## 7. Release workflow and artifact provenance
 
 Main's current `build-apk.yml` still has the old SwiftShader visual gate, the swallowed-error shell expression and a routine tag-release attachment job with `contents: write`.
 
@@ -140,7 +165,7 @@ The PR #170 artifact was built from the synthetic merge commit, but `BUILD_SUMMA
 
 This will prevent future reports from confusing the PR head with the synthetic merge tree actually tested/exported.
 
-## 7. Actions and changes performed this run
+## 8. Actions and changes performed this run
 
 - Inspected live main, 194 branches, 51 open PRs, 49 drafts, current main Actions runs, release list and relevant workflow source.
 - Inspected exact-head PR #170, #164, #172, #176, #188, #189 and #190 metadata/CI evidence.
@@ -151,7 +176,7 @@ This will prevent future reports from confusing the PR head with the synthetic m
   - #164 comment #7254427633 — candidate artifact source-provenance manifest request.
 - No code, game content, save data, workflows or repository settings were modified in this run. No branch was merged, force-pushed or deleted.
 
-## 8. Remaining release gates
+## 9. Remaining release gates
 
 1. Human review of PR #164's alternate emulator and least-privilege production-release workflow.
 2. Fix PR #189's Android launcher PNG references and validator; obtain a fresh exact-head APK export.
