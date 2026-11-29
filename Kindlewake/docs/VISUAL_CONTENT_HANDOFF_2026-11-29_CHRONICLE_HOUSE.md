@@ -53,3 +53,26 @@ The shared `CREDITS.md`, `data/asset_provenance.json` and `data/asset_manifest.m
 ## Safety
 
 The branch is a reviewable visual/UX candidate. Do not merge automatically, force-push, alter repository settings, modify user saves or publish a production APK.
+
+
+## Exact-head CI evidence — 29 November 2026
+
+These checks ran against PR head `fba57e8ab40bea9a16478efd566fecb398c20b75`:
+
+- [Project Health Audit #46235684002](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46235684031) — passed.
+- [Workflow YAML Lint #46235684023](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46235684031) — passed.
+- [Version Sync #46235683988](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46235684031) — passed.
+- [Chronicle House Art Validation #46235684036](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46235684031) — passed. The validator confirmed all twelve vector cells and all twelve runtime section mappings.
+- [Build Android APK #46235684031](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46235684031) — **overall workflow failed only at the legacy emulator process-survival check**. Earlier stages passed: Godot 4.2.2 import, 20/20 scene smoke, 1,009 core checks / 0 failures, campaign lifecycle, merchant UI, title/creator UI, Act V, campaign continuity (70/0), Chronicle dynasty (39/0), Chronicle family development (19/0), balance report, APK export and artifact upload.
+
+### Android artifact and renderer diagnosis
+
+- [APK artifact #15300480247](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46235684031/artifacts/15300480247): ZIP size 65,305,922 bytes; ZIP SHA-256 `a24dc99ab44e40ea127b10dfa3b6b5ac4fea4496db952f4ff7447b56b508a54a`.
+- Extracted APK: 65,861,189 bytes; SHA-256 `d8b5197eb3c3b5df8c7e6a6e061a426ea29f05e46277224696b106ba96c8737c`. Build summary reports a valid CI/test signature, `arm64-v8a`, `armeabi-v7a`, `x86_64`, and no requested Android permissions.
+- [Test-log artifact #15300470545](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46235684031/artifacts/15300470545): 81,051 bytes; ZIP SHA-256 `977da1c0be48aa9b5f9664eb464610941deaa136a42110099b63eca120c480f5`.
+- The emulator installed the APK and `am start` returned `Status: ok`, but the app process was gone at the 30-second survival check. The captured 1368×632 emulator screenshot is fully black.
+- Logcat contains one global shader-variable buffer warning above the emulator's 16,384-byte limit and four `SceneShaderGLES3` program-link failures because fragment uniforms exceed `GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)`. No Java fatal exception, native fatal signal, GDScript `SCRIPT ERROR` or parse error was captured.
+- This reproduces the known main-branch AOSP ATD / forced SwiftShader renderer failure. The new Chronicle UI adds no shader, global uniform or custom rendering code; there is no evidence that this change caused the failure.
+- PR #164 contains the separate API 35 Google APIs / default-GPU / OCR emulator path, but it remains a separate unmerged QA branch. Do not treat APK export or process-liveness alone as visual approval.
+
+The screenshot is CI evidence for the legacy emulator failure, not a Chronicle House screenshot. The Chronicle House screen remains unverified in the editor and on physical Android hardware.
