@@ -176,6 +176,32 @@ This will prevent future reports from confusing the PR head with the synthetic m
   - #164 comment #7254427633 — candidate artifact source-provenance manifest request.
 - No code, game content, save data, workflows or repository settings were modified in this run. No branch was merged, force-pushed or deleted.
 
+### QA handoff PR #172 — final Run 17 Android result
+
+The first Run 17 handoff commit `75bbd73f08178823a04733034363178b41457bd1` triggered:
+- [Project Health #46252429284](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46252429284) — passed.
+- [Workflow YAML Lint #46252429260](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46252429260) — passed.
+- [Version Sync #46252429213](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46252429213) — passed.
+- [Android Build #46252429180](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46252429180) — **failed** at emulator verification after import, 20-scene smoke, strict tests and APK export.
+
+The build checked out synthetic merge commit `c62449dcc4b481dd711bb170d6a2b3a8c4733945`, with parents main `13f66ec19476c9af5ed2b5c81af95e4d8a026876` and handoff PR head `75bbd73f08178823a04733034363178b41457bd1`. This is a merge-candidate artifact, not a standalone build of the PR head. The final follow-up documentation commit is later and was not part of this build.
+
+Test summary:
+- Godot 4.2.2 import exit 0.
+- 20 scenes / 0 failures.
+- Core suite 1,009 / 0.
+- Campaign lifecycle, merchant UI, title/creator UI, Act V, campaign continuity 70 / 0, Chronicle dynasty 39 / 0, Chronicle family development 19 / 0, and balance report passed.
+- APK export/upload passed.
+- Emulator screenshot is completely black; logcat has four `SceneShaderGLES3` program-link failures because fragment uniforms exceed `GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)`; Godot process died. No Java fatal exception, native fatal-signal stack trace or GDScript/parse error was captured.
+
+Independently downloaded artifacts:
+- APK artifact [#15306950764](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46252429180/artifacts/15306950764), ZIP SHA-256 `4e5570ad1f47e76462778c40f2b99931dc4a6660ecf701ed4ea26c179ca5e401` (matches GitHub artifact metadata).
+- Extracted APK: 65,852,762 bytes; SHA-256 `b98ed91994ac7cadf975cf750ee47761b9a320a5675b8144980b5f6c036e5996`, matching the build summary prefix `b98ed91994ac7cad`.
+- Test logs [#15306767087](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46252429180/artifacts/15306767087), ZIP SHA-256 `94075068f57ae201610e7825cf2acf940b461dc3b4c9fcbe4f54391d9cd50230`.
+- Both ZIP archives and the inner APK archive passed integrity checks. Build summary reports three ABIs, no requested Android permissions and a valid CI/test signature.
+
+The subsequent documentation-only update moved PR #172 to `08a4a2ca77fc00832292b94fdf60bf75d2a9840f`. Its YAML Lint run [#46252733119](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46252733119) was still running the handoff/organizer safety step at the last poll. No new full Android run was triggered for this second documentation-only commit. Do not treat the earlier APK as built from this later head.
+
 ## 9. Remaining release gates
 
 1. Human review of PR #164's alternate emulator and least-privilege production-release workflow.
