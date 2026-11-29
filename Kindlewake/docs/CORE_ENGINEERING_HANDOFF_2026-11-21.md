@@ -4,7 +4,7 @@
 **Project:** `Kindlewake/` · Godot 4.2.2 · GL Compatibility · Android  
 **Base:** `main` at `13f66ec19476c9af5ed2b5c81af95e4d8a026876`  
 **Working branch:** `fix/battle-status-death-turn-advance-2026-11-21`  
-**Status:** implementation and regression test committed; exact-head CI pending; no merge performed.
+**Status:** terminal-status regression coverage added; exact-head CI pending; PR remains draft and unmerged.
 
 ## Reproduced gameplay defect
 
@@ -64,3 +64,19 @@ Implemented on the same feature branch:
 No save schema/version change, migration, combat formula change, story change or player-data rewrite. This is an in-memory recovery when loading an existing battle snapshot.
 
 The new exact-head CI run must confirm the additional tests. The prior PR #170 head passed the strict gameplay suite (1,009 core checks; campaign continuity 74 checks) and the three non-Android workflows, but its Android job failed only at the AOSP ATD/forced SwiftShader emulator launch stage. See [Build #44861498921](https://github.com/ninjun42215-gif/KindleWake/actions/runs/44861498921). QA has separately verified the Google APIs emulator path on PR #164; physical-device testing remains outstanding.
+
+
+## Terminal status-death coverage — 2026-11-29
+
+QA requested explicit terminal-path regressions because the turn loop and legacy restore recovery both call the existing battle-end rules after a lethal status.
+
+Added four cases to the campaign-continuity test:
+
+1. A start-of-turn burn defeats the enemy commander in battle_01, whose authored victory rules include defeat_commander.
+2. A start-of-turn burn defeats the protagonist and records defeat.
+3. Restoring a legacy snapshot whose active enemy commander is already defeated resolves the battle as victory.
+4. Restoring a legacy snapshot whose active protagonist is already defeated resolves the battle as defeat.
+
+The 19 new assertions verify the fixture identities/rule, the exact victory/defeat result, exactly one battle_ended signal, and that the turn counter/active ID do not advance after a terminal outcome. The tests use the existing battle_01 data and do not alter its authored rules.
+
+This follow-up changes tests and this handoff only; battle_controller.gd, combat formulas, rune definitions, story, save schema and player data are unchanged. Exact-head Godot/strict/Android CI is pending for d2dd7a1a008b1a093d322d546ea0a225796824d1. Do not claim the new assertions pass until the exact-head run completes. Keep PR #170 draft and unmerged.
