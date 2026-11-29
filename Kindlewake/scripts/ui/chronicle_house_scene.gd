@@ -29,6 +29,24 @@ var claim_basis_picker: OptionButton
 var diplomacy_target_picker: OptionButton
 var diplomacy_summary: Label
 var status: Label
+var compact_layout: bool = false
+
+const PremiumUITheme = preload("res://scripts/ui/premium_ui_theme.gd")
+const CHRONICLE_SECTION_ATLAS: Texture2D = preload("res://assets/art/ui/chronicle_section_icons.svg")
+const CHRONICLE_SECTION_ICON_INDEX := {
+ "THE FAMILY": 0,
+ "RECORD A CHILD": 1,
+ "MARRIAGE AND HOUSEHOLD": 2,
+ "CHARACTER TRAITS": 3,
+ "TITLES AND SUCCESSION": 4,
+ "EDUCATION AND GUARDIANSHIP": 5,
+ "ADOPTION": 6,
+ "HOUSEHOLD COUNCIL": 7,
+ "TITLE CLAIMS": 8,
+ "INTER-HOUSE DIPLOMACY": 9,
+ "DOMAIN STEWARDSHIP": 10,
+ "PASSAGE OF YEARS": 11
+}
 
 func _ready() -> void:
  if not GameState.chronicle_unlocked():
@@ -50,45 +68,78 @@ func _ready() -> void:
  _refresh()
 
 func _build() -> void:
+ var viewport_size := get_viewport_rect().size
+ compact_layout = viewport_size.x < 900.0 or viewport_size.y < 560.0
  var bg := ColorRect.new()
  bg.color = Color("#101820")
  bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
  add_child(bg)
  var scroll := ScrollContainer.new()
  scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- scroll.offset_left = 18
- scroll.offset_right = -18
- scroll.offset_top = 16
- scroll.offset_bottom = -16
+ scroll.offset_left = 12.0 if compact_layout else 22.0
+ scroll.offset_right = -12.0 if compact_layout else -22.0
+ scroll.offset_top = 12.0 if compact_layout else 18.0
+ scroll.offset_bottom = -12.0 if compact_layout else -18.0
  scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
  scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
- scroll.scroll_vertical_custom_step = 64.0
+ scroll.scroll_vertical_custom_step = 56.0 if compact_layout else 64.0
  scroll.follow_focus = true
  add_child(scroll)
  var col := VBoxContainer.new()
  col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- col.add_theme_constant_override("separation",12)
+ col.add_theme_constant_override("separation", 10 if compact_layout else 14)
  scroll.add_child(col)
+ var title_row := HBoxContainer.new()
+ title_row.add_theme_constant_override("separation", 10)
+ title_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ col.add_child(title_row)
+ var title_seal := TextureRect.new()
+ title_seal.texture = CHRONICLE_SECTION_ATLAS
+ title_seal.region_enabled = true
+ title_seal.region_rect = Rect2(0.0, 0.0, 32.0, 32.0)
+ title_seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+ title_seal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+ title_seal.custom_minimum_size = Vector2(36.0, 36.0) if compact_layout else Vector2(44.0, 44.0)
+ title_seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ title_row.add_child(title_seal)
+ var title_stack := VBoxContainer.new()
+ title_stack.add_theme_constant_override("separation", 2)
+ title_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ title_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ title_row.add_child(title_stack)
  var heading := Label.new()
  heading.text = "CHRONICLE OF HOUSES"
- heading.add_theme_font_size_override("font_size",30)
- heading.add_theme_color_override("font_color",Color("#e4c58a"))
- col.add_child(heading)
+ heading.add_theme_font_size_override("font_size", 23 if compact_layout else 30)
+ heading.add_theme_color_override("font_color", Color("#e4c58a"))
+ heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ title_stack.add_child(heading)
+ var subtitle := Label.new()
+ subtitle.text = "THE HOUSEHOLD RECORD • TITLES • DOMAINS"
+ subtitle.add_theme_font_size_override("font_size", 9 if compact_layout else 11)
+ subtitle.add_theme_color_override("font_color", PremiumUITheme.MUTED)
+ subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ title_stack.add_child(subtitle)
  summary = Label.new()
  summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ summary.add_theme_font_size_override("font_size", 13 if compact_layout else 15)
+ summary.add_theme_color_override("font_color", PremiumUITheme.MUTED)
+ summary.mouse_filter = Control.MOUSE_FILTER_IGNORE
  col.add_child(summary)
  _section(col,"THE FAMILY")
  members_box = VBoxContainer.new()
  col.add_child(members_box)
  _section(col,"RECORD A CHILD")
  parent_picker = OptionButton.new()
- parent_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- parent_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(parent_picker)
  col.add_child(parent_picker)
  child_name = LineEdit.new()
+ _configure_line_edit(child_name)
  child_name.placeholder_text = "Child's name"
  col.add_child(child_name)
  child_age = SpinBox.new()
+ _configure_spinbox(child_age)
  child_age.min_value = 0
  child_age.max_value = 60
  child_age.value = 1
@@ -97,18 +148,18 @@ func _build() -> void:
  col.add_child(_button("Record child",_add_child))
  _section(col,"MARRIAGE AND HOUSEHOLD")
  spouse_a = OptionButton.new()
- spouse_a.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- spouse_a.focus_mode = Control.FOCUS_NONE
+ _configure_picker(spouse_a)
  spouse_b = OptionButton.new()
- spouse_b.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- spouse_b.focus_mode = Control.FOCUS_NONE
+ _configure_picker(spouse_b)
  col.add_child(spouse_a)
  col.add_child(spouse_b)
  col.add_child(_button("Record marriage",_marry))
  member_name = LineEdit.new()
+ _configure_line_edit(member_name)
  member_name.placeholder_text = "Unrelated adult / prospective spouse"
  col.add_child(member_name)
  member_age = SpinBox.new()
+ _configure_spinbox(member_age)
  member_age.min_value = 18
  member_age.max_value = 80
  member_age.value = 25
@@ -117,8 +168,7 @@ func _build() -> void:
  col.add_child(_button("Record an allied adult",_add_member))
  _section(col,"CHARACTER TRAITS")
  trait_picker = OptionButton.new()
- trait_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- trait_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(trait_picker)
  for trait_id in Dynasty.TRAITS.keys():
   trait_picker.add_item(str(trait_id).replace("_"," ").capitalize())
  if trait_picker.item_count > 0:
@@ -128,33 +178,31 @@ func _build() -> void:
  col.add_child(_button("Remove selected trait",_remove_trait))
  _section(col,"TITLES AND SUCCESSION")
  title_picker = OptionButton.new()
- title_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- title_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(title_picker)
  col.add_child(title_picker)
  col.add_child(_button("Grant title to selected family member",_grant_title))
  title_rank_picker = OptionButton.new()
- title_rank_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- title_rank_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(title_rank_picker)
  for rank in Dynasty.RANKS:
   title_rank_picker.add_item(str(rank.name))
  if title_rank_picker.item_count > 0:
   title_rank_picker.select(0)
  col.add_child(title_rank_picker)
  title_name = LineEdit.new()
+ _configure_line_edit(title_name)
  title_name.placeholder_text = "New title name"
  col.add_child(title_name)
  col.add_child(_button("Establish next rank title",_create_title))
  domain_name = LineEdit.new()
+ _configure_line_edit(domain_name)
  domain_name.placeholder_text = "New holding name"
  col.add_child(domain_name)
  col.add_child(_button("Found a new holding for selected member",_create_domain))
  domain_picker = OptionButton.new()
- domain_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- domain_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(domain_picker)
  col.add_child(domain_picker)
  policy_picker = OptionButton.new()
- policy_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- policy_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(policy_picker)
  for policy in Dynasty.SUCCESSION_POLICIES:
   policy_picker.add_item(str(policy).replace("_"," ").capitalize())
  if policy_picker.item_count > 0:
@@ -163,13 +211,11 @@ func _build() -> void:
  col.add_child(_button("Set succession law",_set_policy))
  _section(col,"EDUCATION AND GUARDIANSHIP")
  guardian_picker = OptionButton.new()
- guardian_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- guardian_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(guardian_picker)
  col.add_child(guardian_picker)
  col.add_child(_button("Appoint guardian to selected child",_assign_guardian))
  education_picker = OptionButton.new()
- education_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- education_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(education_picker)
  for focus in Dynasty.EDUCATION_FOCUSES:
   education_picker.add_item(str(focus).capitalize())
  if education_picker.item_count > 0:
@@ -179,14 +225,12 @@ func _build() -> void:
  col.add_child(_button("Complete education at age 16+",_complete_education))
  _section(col,"ADOPTION")
  adoptive_parent_picker = OptionButton.new()
- adoptive_parent_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- adoptive_parent_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(adoptive_parent_picker)
  col.add_child(adoptive_parent_picker)
  col.add_child(_button("Record adoption for selected child",_adopt))
  _section(col,"HOUSEHOLD COUNCIL")
  council_role_picker = OptionButton.new()
- council_role_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- council_role_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(council_role_picker)
  for role in Dynasty.COUNCIL_ROLES:
   council_role_picker.add_item(str(role).replace("_"," ").capitalize())
  if council_role_picker.item_count > 0:
@@ -195,12 +239,10 @@ func _build() -> void:
  col.add_child(_button("Appoint selected person to council",_appoint_council))
  _section(col,"TITLE CLAIMS")
  claim_title_picker = OptionButton.new()
- claim_title_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- claim_title_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(claim_title_picker)
  col.add_child(claim_title_picker)
  claim_basis_picker = OptionButton.new()
- claim_basis_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- claim_basis_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(claim_basis_picker)
  for basis in ["inheritance","grant","service"]:
   claim_basis_picker.add_item(str(basis).capitalize())
  if claim_basis_picker.item_count > 0:
@@ -214,8 +256,7 @@ func _build() -> void:
  diplomacy_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  col.add_child(diplomacy_summary)
  diplomacy_target_picker = OptionButton.new()
- diplomacy_target_picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- diplomacy_target_picker.focus_mode = Control.FOCUS_NONE
+ _configure_picker(diplomacy_target_picker)
  col.add_child(diplomacy_target_picker)
  col.add_child(_button("Send envoy (-5 influence, +8 relation)",_diplomacy_envoy))
  col.add_child(_button("Offer public gift (-5 treasury, -3 influence, +12 relation)",_diplomacy_gift))
@@ -295,20 +336,79 @@ func _diplomacy_break() -> void:
 
 
 func _section(parent: VBoxContainer, text_value: String) -> void:
+ var row := HBoxContainer.new()
+ row.add_theme_constant_override("separation", 8)
+ row.custom_minimum_size.y = 30.0 if compact_layout else 34.0
+ row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ var icon_index := int(CHRONICLE_SECTION_ICON_INDEX.get(text_value, 0))
+ var icon := TextureRect.new()
+ icon.texture = CHRONICLE_SECTION_ATLAS
+ icon.region_enabled = true
+ icon.region_rect = Rect2(float(icon_index) * 32.0, 0.0, 32.0, 32.0)
+ icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+ icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+ icon.custom_minimum_size = Vector2(22.0, 22.0) if compact_layout else Vector2(26.0, 26.0)
+ icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ row.add_child(icon)
  var label := Label.new()
  label.text = text_value
- label.add_theme_font_size_override("font_size",21)
- label.add_theme_color_override("font_color",Color("#c09b5e"))
- parent.add_child(label)
- parent.add_child(HSeparator.new())
+ label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+ label.add_theme_font_size_override("font_size", 16 if compact_layout else 21)
+ label.add_theme_color_override("font_color", Color("#c09b5e"))
+ label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ row.add_child(label)
+ parent.add_child(row)
+ var divider := HSeparator.new()
+ divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ var divider_style := StyleBoxLine.new()
+ divider_style.color = Color("#806b4a", 0.72)
+ divider_style.thickness = 1.0
+ divider.add_theme_stylebox_override("separator", divider_style)
+ parent.add_child(divider)
+
+
+func _configure_picker(picker: OptionButton) -> void:
+ picker.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+ picker.focus_mode = Control.FOCUS_NONE
+ picker.custom_minimum_size.y = 46.0 if compact_layout else 48.0
+ picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ picker.add_theme_font_size_override("font_size", 14 if compact_layout else 15)
+ PremiumUITheme.apply_button(picker)
+
+
+func _configure_line_edit(field: LineEdit) -> void:
+ field.custom_minimum_size.y = 44.0
+ field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ field.add_theme_color_override("font_color", PremiumUITheme.PARCHMENT)
+ field.add_theme_color_override("font_placeholder_color", PremiumUITheme.MUTED)
+ var normal := StyleBoxFlat.new()
+ normal.bg_color = PremiumUITheme.INK_RAISED
+ normal.border_color = PremiumUITheme.BRASS.darkened(0.1)
+ normal.set_border_width_all(1)
+ normal.set_corner_radius_all(8)
+ normal.set_content_margin_all(10)
+ var focused: StyleBoxFlat = normal.duplicate()
+ focused.border_color = PremiumUITheme.BRASS_LIGHT
+ focused.set_border_width_all(2)
+ field.add_theme_stylebox_override("normal", normal)
+ field.add_theme_stylebox_override("focus", focused)
+
+
+func _configure_spinbox(field: SpinBox) -> void:
+ field.custom_minimum_size.y = 44.0
+ field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ field.add_theme_font_size_override("font_size", 14 if compact_layout else 15)
+
 
 func _button(text_value: String, callback: Callable) -> Button:
  var button := Button.new()
- button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
- button.focus_mode = Control.FOCUS_NONE
  button.text = text_value
- button.custom_minimum_size.y = 50
+ button.custom_minimum_size.y = 48.0 if compact_layout else 50.0
  button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ button.add_theme_font_size_override("font_size", 14 if compact_layout else 15)
+ PremiumUITheme.apply_button(button)
  button.pressed.connect(callback)
  return button
 
@@ -336,8 +436,9 @@ func _refresh() -> void:
   var button := Button.new()
   button.text = Dynasty.person_summary(person)
   button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-  button.custom_minimum_size.y = 54
-  button.add_theme_font_size_override("font_size",15)
+  button.custom_minimum_size.y = 50 if compact_layout else 54
+  button.add_theme_font_size_override("font_size", 14 if compact_layout else 15)
+  PremiumUITheme.apply_button(button)
   button.pressed.connect(_select_person.bind(str(id)))
   members_box.add_child(button)
  _fill_people_picker(parent_picker,true)
