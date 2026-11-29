@@ -37,7 +37,7 @@ def main() -> None:
             "atlas must remain 384x32")
     require(root.attrib.get("viewBox") == "0 0 384 32", "atlas viewBox must match source dimensions")
 
-    groups = [node for node in root if node.tag.endswith("g") and node.attrib.get("id")]
+    groups = [node for node in root.iter() if node.tag.endswith("g") and node.attrib.get("id")]
     ids = [node.attrib["id"] for node in groups]
     expected_ids = [
         "family", "child", "marriage", "traits", "titles", "education",
