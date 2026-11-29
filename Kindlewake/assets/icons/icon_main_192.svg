@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 512 512">
+<title>KindleWake flaming sword and sevenfold halo app icon</title>
+
+<defs>
+  <radialGradient id="night" cx="50%" cy="42%" r="72%">
+    <stop offset="0" stop-color="#263f46"/>
+    <stop offset=".58" stop-color="#142830"/>
+    <stop offset="1" stop-color="#071118"/>
+  </radialGradient>
+  <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0" stop-color="#f7e0a1"/>
+    <stop offset=".24" stop-color="#b77d3e"/>
+    <stop offset=".52" stop-color="#f2d18b"/>
+    <stop offset=".76" stop-color="#81502d"/>
+    <stop offset="1" stop-color="#e5bd70"/>
+  </linearGradient>
+  <linearGradient id="steel" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0" stop-color="#46565d"/>
+    <stop offset=".22" stop-color="#d1d9d5"/>
+    <stop offset=".5" stop-color="#fff0cc"/>
+    <stop offset=".78" stop-color="#a7b5b6"/>
+    <stop offset="1" stop-color="#3e4e55"/>
+  </linearGradient>
+  <linearGradient id="flame_outer" x1="0%" y1="100%" x2="0%" y2="0%">
+    <stop offset="0" stop-color="#b94d21"/>
+    <stop offset=".48" stop-color="#ef7b28"/>
+    <stop offset="1" stop-color="#ffd36d"/>
+  </linearGradient>
+  <linearGradient id="flame_inner" x1="0%" y1="100%" x2="0%" y2="0%">
+    <stop offset="0" stop-color="#ff9b37"/>
+    <stop offset=".7" stop-color="#ffe18a"/>
+    <stop offset="1" stop-color="#fff4c8"/>
+  </linearGradient>
+  <linearGradient id="leather" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0" stop-color="#311c1a"/>
+    <stop offset=".5" stop-color="#75402c"/>
+    <stop offset="1" stop-color="#291a19"/>
+  </linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#night)"/>
+<circle cx="256" cy="256" r="211" fill="none" stroke="#416168" stroke-width="1.5" opacity=".28"/>
+<circle cx="256" cy="256" r="202" fill="none" stroke="#0a151b" stroke-width="10" opacity=".55"/>
+
+<g id="sevenfold-halo" fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="256" cy="256" r="188" stroke-width="5"/>
+  <circle cx="256" cy="256" r="174" stroke="#8f7048" stroke-width="1.5" opacity=".62"/>
+  <path d="M256 55v28M256 429v28M55 256h28M429 256h28" stroke-width="3"/>
+  <path d="M256 48l9 13-9 13-9-13zM256 438l8 10-8 10-8-10zM48 256l13-8 13 8-13 8zM438 256l10-8 10 8-10 8z" fill="url(#gold)" stroke="#4b3020" stroke-width="2"/>
+  <path d="M122 122l12 12M378 122l-12 12M122 390l12-12M378 390l-12-12" stroke-width="2" opacity=".72"/>
+  <path d="M175 83l5 8-5 8-5-8zM216 70l4 7-4 7-4-7zM296 70l4 7-4 7-4-7zM337 83l5 8-5 8-5-8z" fill="#f1c77b" stroke="none" opacity=".88"/>
+</g>
+<g id="flame">
+  <path d="M256 166c-22-21-34-43-23-70 8-19 18-32 20-57 24 26 31 47 24 68 18-10 31-1 31 17 0 20-17 35-31 46-8 6-14 9-21 12z" fill="url(#flame_outer)" stroke="#7b351d" stroke-width="3"/>
+  <path d="M256 151c-12-15-17-28-9-43 5-9 10-18 11-30 17 19 22 34 15 48 11-5 17 2 15 12-3 15-19 26-32 34z" fill="url(#flame_inner)"/>
+  <path d="M256 151c-4-13-2-22 5-33 6 13 8 24 2 34-2 4-4 7-7 10z" fill="#fff0b0" opacity=".92"/>
+</g>
+<g id="blade">
+  <path d="M256 145l-43 197c13 11 29 18 43 24 14-6 30-13 43-24l-43-197z" fill="url(#steel)" stroke="#26343a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M256 153l-8 180 8 17 8-17z" fill="#fff0c5" opacity=".5"/>
+  <path d="M256 155v188" stroke="#fff4d5" stroke-width="2.5" opacity=".78"/>
+  <path d="M221 324l35 42 35-42" fill="none" stroke="#53636a" stroke-width="3" opacity=".75"/>
+  <path d="M242 211l-22 112M270 211l22 112" stroke="#ffffff" stroke-width="2" opacity=".42"/>
+  <path d="M256 171v158" stroke="#e87936" stroke-width="3" opacity=".82"/>
+</g>
+<g id="guard">
+  <path d="M145 352c31-9 62-4 88 9l23 12 23-12c26-13 57-18 88-9l-18 29c-28-3-50 3-72 17l-21 14-21-14c-22-14-44-20-72-17z" fill="url(#gold)" stroke="#4b3020" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M162 354l55 8 39 23 39-23 55-8M178 373l43 5 35 24 35-24 43-5" fill="none" stroke="#f8df9d" stroke-width="2.2" opacity=".85"/>
+  <path d="M256 358l13 17-13 17-13-17z" fill="#7c3f24" stroke="#f0ca80" stroke-width="3"/>
+  <path d="M256 365l5 10-5 10-5-10z" fill="#ffd987"/>
+</g>
+<g id="grip">
+  <path d="M239 398h34l-3 66h-28z" fill="url(#leather)" stroke="#33231d" stroke-width="4"/>
+  <path d="M240 408l31 12M239 425l31 12M239 442l30 12" stroke="#d0a66a" stroke-width="4" opacity=".82"/>
+  <path d="M239 400h34M238 462h36" stroke="url(#gold)" stroke-width="7"/>
+  <path d="M256 466c-14 0-19 9-19 18l19 14 19-14c0-9-5-18-19-18z" fill="url(#gold)" stroke="#4b3020" stroke-width="4"/>
+  <path d="M256 473l-7 11 7 7 7-7z" fill="#26363b" stroke="#f1d18a" stroke-width="2"/>
+</g>
+<g id="embers" fill="#f0a34f">
+  <path d="M103 186l4-11 4 11-4 5zM393 182l4-10 4 10-4 5zM112 330l3-8 3 8-3 4zM398 323l3-9 3 9-3 4zM183 58l3-8 3 8-3 4zM330 50l3-8 3 8-3 4z" opacity=".85"/>
+  <circle cx="146" cy="205" r="2.4"/><circle cx="366" cy="211" r="2.1"/><circle cx="151" cy="300" r="1.8"/><circle cx="360" cy="300" r="2"/>
+</g>
+</svg>
