@@ -2,6 +2,7 @@ extends SceneTree
 
 const AtlasLayoutScript = preload("res://scripts/ui/atlas_layout.gd")
 const AtlasCartographyLayerScript = preload("res://scripts/ui/atlas_cartography_layer.gd")
+const AtlasRegionGuideScript = preload("res://scripts/ui/atlas_region_guide.gd")
 ## Loads every authored .tscn resource without starting gameplay.
 ## Run after the editor import pass: godot --headless --path . --script res://tests/scene_smoke_test.gd
 
@@ -27,6 +28,7 @@ func _initialize() -> void:
             failures += 1
             push_error("Could not load scene: " + scene_path)
     _test_atlas_cartography()
+    _test_atlas_region_guide()
     print("Scene smoke: %d loaded, %d failures" % [scene_paths.size() - failures, failures])
     quit(0 if failures == 0 else 1)
 
@@ -84,3 +86,93 @@ func _test_atlas_cartography() -> void:
         push_error("GlobalAtlas cartography layer is missing or can intercept map input")
     else:
         print("  ok    atlas cartography layer is present and input-transparent")
+
+
+
+func _test_atlas_region_guide() -> void:
+    print("[atlas region guide]")
+    var file := FileAccess.open("res://data/continents.json", FileAccess.READ)
+    if file == null:
+        failures += 1
+        push_error("Could not read continent records for the regional field guide")
+        return
+    var parsed: Variant = JSON.parse_string(file.get_as_text())
+    file.close()
+    if typeof(parsed) != TYPE_DICTIONARY:
+        failures += 1
+        push_error("Continent records are not a valid dictionary")
+        return
+
+    var continents: Array = parsed.get("continents", [])
+    var region_total := 0
+    var seen_ids: Dictionary = {}
+    var mappings_valid := continents.size() == 7
+    for continent_value in continents:
+        if typeof(continent_value) != TYPE_DICTIONARY:
+            mappings_valid = false
+            continue
+        var continent: Dictionary = continent_value
+        for region_value in continent.get("regions", []):
+            if typeof(region_value) != TYPE_DICTIONARY:
+                mappings_valid = false
+                continue
+            var region: Dictionary = region_value
+            var region_id := str(region.get("id", ""))
+            var cell_index: int = AtlasRegionGuideScript.icon_cell_for_region(region_id)
+            if region_id == "" or seen_ids.has(region_id) or cell_index < 0 or cell_index >= 11:
+                mappings_valid = false
+            seen_ids[region_id] = true
+            region_total += 1
+    if not mappings_valid or region_total != 31:
+        failures += 1
+        push_error("Regional biome atlas must map seven continents and 31 unique region IDs")
+    else:
+        print("  ok    seven continents and all 31 unique region IDs map to biome cells")
+
+    var named_link := AtlasRegionGuideScript.region_link_label("orrowen_weald", continents)
+    var transport_link := AtlasRegionGuideScript.region_link_label("eldrimar_by_ship", continents)
+    if named_link != "Orrowen Weald" or transport_link != "Eldrimar by ship":
+        failures += 1
+        push_error("Regional guide route labels do not resolve authored regions and transport links")
+    else:
+        print("  ok    authored region and transport links receive readable labels")
+
+    var packed := load("res://GlobalAtlas.tscn") as PackedScene
+    var atlas_root: Control = packed.instantiate() as Control if packed != null else null
+    var integration_ok := atlas_root != null
+    if integration_ok:
+        atlas_root.size = Vector2(720, 1280)
+        root.add_child(atlas_root)
+        var guide_node := _find_named_control(atlas_root, "RegionGuide")
+        integration_ok = guide_node is VBoxContainer
+        if integration_ok:
+            for index in range(continents.size()):
+                atlas_root.call("_select_continent", index)
+                var regions: Array = continents[index].get("regions", [])
+                if guide_node.get_child_count() != regions.size() + 2:
+                    integration_ok = false
+                    break
+                if guide_node.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+                    integration_ok = false
+                    break
+                if not regions.is_empty():
+                    var first_card := guide_node.get_child(2) as Control
+                    if first_card == null or first_card.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+                        integration_ok = false
+                        break
+        atlas_root.free()
+    if not integration_ok:
+        failures += 1
+        push_error("GlobalAtlas did not build input-transparent region cards for all seven continents")
+    else:
+        print("  ok    GlobalAtlas builds each region dossier inside the existing scroll panel")
+
+
+func _find_named_control(parent: Node, target_name: String) -> Control:
+    for child in parent.get_children():
+        if child.name == target_name and child is Control:
+            return child as Control
+        var nested := _find_named_control(child, target_name)
+        if nested != null:
+            return nested
+    return null
