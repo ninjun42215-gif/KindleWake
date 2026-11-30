@@ -142,7 +142,7 @@ func _test_atlas_region_guide() -> void:
     var transport_link := AtlasRegionGuideScript.region_link_label("eldrimar_by_ship", continents)
     if named_link != "Orrowen Weald" or transport_link != "Eldrimar by ship":
         failures += 1
-        push_error("Regional guide route labels do not resolve authored regions and transport links")
+        push_error("Regional guide route labels mismatch: region=%s transport=%s" % [named_link, transport_link])
     else:
         print("  ok    authored region and transport links receive readable labels")
 
@@ -159,9 +159,11 @@ func _test_atlas_region_guide() -> void:
                 atlas_root.call("_select_continent", index)
                 var regions: Array = continents[index].get("regions", [])
                 if guide_node.get_child_count() != regions.size() + 3:
+                    push_error("Continent %s built %d guide children; expected %d" % [str(continents[index].get("id", "")), guide_node.get_child_count(), regions.size() + 3])
                     integration_ok = false
                     break
                 if guide_node.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+                    push_error("Region guide container must ignore pointer input")
                     integration_ok = false
                     break
 
@@ -170,39 +172,49 @@ func _test_atlas_region_guide() -> void:
                 var brief_body := _find_named_control(brief_panel, "BriefBody") as VBoxContainer
                 var continent: Dictionary = continents[index]
                 if brief_toggle == null or brief_body == null:
+                    push_error("Continent %s is missing the brief toggle or body" % str(continent.get("id", "")))
                     integration_ok = false
                     break
                 if brief_toggle.mouse_filter != Control.MOUSE_FILTER_PASS or brief_toggle.custom_minimum_size.y < 40.0:
+                    push_error("Continent %s brief toggle must be pass-through with a 40px+ touch target" % str(continent.get("id", "")))
                     integration_ok = false
                     break
                 if brief_body.visible or brief_body.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+                    push_error("Continent %s brief body must start collapsed and ignore pointer input" % str(continent.get("id", "")))
                     integration_ok = false
                     break
                 if not _brief_value_matches(brief_body, "Climate", str(continent.get("climate", ""))):
+                    push_error("Continent %s climate text differs from source data" % str(continent.get("id", "")))
                     integration_ok = false
                     break
                 if not _brief_value_matches(brief_body, "RulingPower", str(continent.get("ruling_power", ""))):
+                    push_error("Continent %s ruling-power text differs from source data" % str(continent.get("id", "")))
                     integration_ok = false
                     break
                 if not _brief_value_matches(brief_body, "Conflict", str(continent.get("conflict", ""))):
+                    push_error("Continent %s conflict text differs from source data" % str(continent.get("id", "")))
                     integration_ok = false
                     break
                 if not _brief_value_matches(brief_body, "CampaignHook", str(continent.get("campaign_hook", ""))):
+                    push_error("Continent %s campaign-thread text differs from source data" % str(continent.get("id", "")))
                     integration_ok = false
                     break
 
                 guide_node.call("_on_brief_toggle_pressed")
                 if not brief_body.visible or not brief_toggle.text.contains("HIDE"):
+                    push_error("Continent %s brief did not open from its toggle handler" % str(continent.get("id", "")))
                     integration_ok = false
                     break
                 guide_node.call("_on_brief_toggle_pressed")
                 if brief_body.visible or not brief_toggle.text.contains("SHOW"):
+                    push_error("Continent %s brief did not collapse from its toggle handler" % str(continent.get("id", "")))
                     integration_ok = false
                     break
 
                 if not regions.is_empty():
                     var first_card := guide_node.get_child(3) as Control
                     if first_card == null or first_card.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+                        push_error("Continent %s first region card must ignore pointer input" % str(continent.get("id", "")))
                         integration_ok = false
                         break
         atlas_root.free()
