@@ -142,3 +142,10 @@ The first main-targeted Android build (workflow run [#46370320505](https://githu
 - A second atlas integration assertion failed without identifying its exact branch. The scene-smoke test now reports the failing continent and specific control/data condition (commit `0444e6eb0b06db74569d91ce9506ba088db7db51`).
 - No APK was exported by run #1401, and no Android emulator result is available from that run.
 - The next exact-head run must pass the atlas smoke assertions before any visual/device claim is made.
+
+
+### Deferred scene-tree verification adjustment — 30 November 2026
+
+The second exact-head run passed region mapping, authored brief-field completeness and route-label tests, but the runtime integration check still failed before it could report a per-continent condition. The check was executing during `SceneTree._initialize`, before the dynamic GlobalAtlas controls were reliably ready.
+
+The scene-smoke runner now defers the atlas integration pass until the active scene tree is available, and the portrait test instance sets top-left anchors before its 720 × 1280 size. Missing scene/guide creation now produces a specific diagnostic instead of only a generic failure. This is test-harness timing/layout correction; it does not change campaign runtime code.
