@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="704" height="64" viewBox="0 0 704 64">
+  <title>KindleWake regional biome marks</title>
+  <desc>Eleven original brass and sea-glass line symbols for the seven-continent regional field guide.</desc>
+  <g fill="none" stroke="#d8bc82" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(0 0)">
+      <path d="M7 48 C15 44 22 52 30 48 S45 44 57 48 M7 56 C15 52 22 60 30 56 S45 52 57 56" stroke="#8fb8b1"/>
+      <path d="M19 47 L21 20 M21 32 L13 25 M21 37 L29 29 M43 47 L43 18 M43 29 L36 23 M43 35 L51 27"/>
+      <ellipse cx="21" cy="17" rx="3" ry="5" fill="#d8bc82"/>
+      <ellipse cx="43" cy="15" rx="3" ry="5" fill="#d8bc82"/>
+      <path d="M12 47 L12 40 M51 47 L53 37" stroke="#d8bc82"/>
+    </g>
+    <g transform="translate(64 0)">
+      <path d="M13 48 L23 29 L33 48 Z M30 48 L41 23 L53 48 Z"/>
+      <path d="M23 29 L23 51 M41 23 L41 51" stroke="#8fb8b1"/>
+      <path d="M8 53 H56 M16 56 H49"/>
+      <path d="M23 29 L19 37 L23 35 L27 39 M41 23 L36 33 L41 30 L46 35" stroke="#f0ddb3"/>
+    </g>
+    <g transform="translate(128 0)">
+      <circle cx="43" cy="19" r="8" fill="#d8bc82" stroke="none"/>
+      <path d="M43 5 V8 M43 30 V33 M29 19 H32 M54 19 H57 M33 9 L35 11 M51 27 L53 29"/>
+      <path d="M7 48 C18 43 25 47 34 44 C43 41 50 44 57 41 M8 55 H56" stroke="#8fb8b1"/>
+      <path d="M16 48 L19 38 M26 46 L28 37 M38 44 L40 35 M49 43 L52 34"/>
+    </g>
+    <g transform="translate(192 0)">
+      <path d="M6 50 L23 23 L33 37 L42 16 L59 50 Z"/>
+      <path d="M23 23 L19 33 L24 31 L28 37 M42 16 L37 27 L43 24 L48 32" stroke="#f0ddb3"/>
+      <path d="M8 55 H56" stroke="#8fb8b1"/>
+      <path d="M12 50 L23 42 L31 50 M34 50 L42 39 L53 50" stroke="#8fb8b1"/>
+    </g>
+    <g transform="translate(256 0)">
+      <path d="M27 45 V18 L34 10 L41 18 V45 M23 45 H45 M30 24 H38 M30 31 H38" />
+      <path d="M34 10 V4 M31 4 H37" stroke="#f0ddb3"/>
+      <path d="M7 49 C14 44 20 54 28 49 S42 44 49 49 S56 51 59 49 M7 56 C14 51 20 61 28 56 S42 51 49 56 S56 58 59 56" stroke="#8fb8b1"/>
+    </g>
+    <g transform="translate(320 0)">
+      <circle cx="44" cy="17" r="7" fill="#d8bc82" stroke="none"/>
+      <path d="M7 48 C17 38 27 39 37 46 C45 51 52 48 58 43 M7 55 C18 48 28 48 38 53 C46 57 52 55 58 51" stroke="#d8bc82"/>
+      <path d="M7 48 C18 46 27 46 37 49" stroke="#8fb8b1"/>
+    </g>
+    <g transform="translate(384 0)">
+      <path d="M32 7 V57 M10 20 L54 44 M10 44 L54 20 M19 12 L45 52 M45 12 L19 52" stroke="#d8bc82"/>
+      <path d="M26 7 L32 13 L38 7 M26 57 L32 51 L38 57 M10 14 L16 20 L10 26 M54 38 L48 44 L54 50" stroke="#8fb8b1"/>
+      <circle cx="32" cy="32" r="4" fill="#d8bc82" stroke="none"/>
+    </g>
+    <g transform="translate(448 0)">
+      <path d="M14 54 V31 C14 18 22 10 32 10 C42 10 50 18 50 31 V54 M20 54 V31 C20 21 25 16 32 16 C39 16 44 21 44 31 V54"/>
+      <path d="M10 54 H54 M22 54 V37 M42 54 V37 M32 7 V2 M28 6 L32 2 L36 6" stroke="#f0ddb3"/>
+      <path d="M7 59 H57" stroke="#8fb8b1"/>
+    </g>
+    <g transform="translate(512 0)">
+      <path d="M10 53 V23 L17 16 L24 23 V53 M24 53 V12 L32 5 L40 12 V53 M40 53 V23 L47 16 L54 23 V53"/>
+      <path d="M7 53 H57 M15 31 H19 M29 23 H35 M45 31 H49 M30 53 V42 H34 V53" stroke="#8fb8b1"/>
+      <path d="M7 58 H57"/>
+    </g>
+    <g transform="translate(576 0)">
+      <path d="M8 51 L23 23 L32 30 L43 13 L57 51 Z"/>
+      <path d="M23 23 L27 34 L31 30 L35 37 L43 13 L47 31" stroke="#f0ddb3"/>
+      <path d="M32 30 L32 45 L39 51 M32 40 L26 48" stroke="#d58a67"/>
+      <path d="M25 17 C21 13 25 8 30 9 M36 10 C42 7 45 12 42 17" stroke="#8fb8b1"/>
+    </g>
+    <g transform="translate(640 0)">
+      <path d="M32 56 V12 L25 22 H39 L32 12 M32 27 L20 42 H44 Z"/>
+      <path d="M32 34 L25 41 L32 39 L39 46 L32 49" stroke="#f0ddb3"/>
+      <path d="M8 57 H56 M16 51 L21 46 M48 51 L43 46" stroke="#8fb8b1"/>
+      <path d="M32 4 V8" stroke="#d8bc82"/>
+    </g>
+  </g>
+</svg>

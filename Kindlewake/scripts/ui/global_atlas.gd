@@ -2,6 +2,8 @@ extends Control
 ## Campaign-scale atlas. Original vector continent silhouettes; regional exploration remains in World.tscn.
 const WORLD_SCENE := "res://World.tscn"
 const FactionSystem = preload("res://scripts/core/faction_system.gd")
+const AtlasLayoutScript = preload("res://scripts/ui/atlas_layout.gd")
+const AtlasRegionGuideScript = preload("res://scripts/ui/atlas_region_guide.gd")
 const SELECTED_GOLD := Color("#f0cf88")
 var selected_index: int = 0
 var continent_buttons: Array[Button] = []
@@ -10,6 +12,7 @@ var detail_epithet: Label
 var detail_text: Label
 var detail_status: Label
 var detail_locations: Label
+var region_guide: VBoxContainer
 var detail_action_btn: Button
 var diplomacy_panel: PanelContainer
 var diplomacy_body: VBoxContainer
@@ -88,7 +91,7 @@ func _build_interface() -> void:
     column.add_child(HSeparator.new())
     detail_text = Label.new()
     detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    detail_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    detail_text.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
     detail_text.add_theme_font_size_override("font_size", 12 if compact else 15)
     if compact:
         detail_text.custom_minimum_size.y = 40
@@ -98,6 +101,11 @@ func _build_interface() -> void:
     detail_locations.add_theme_font_size_override("font_size", 11 if compact else 14)
     detail_locations.add_theme_color_override("font_color", Color("#e2c58b"))
     column.add_child(detail_locations)
+    region_guide = VBoxContainer.new()
+    region_guide.name = "RegionGuide"
+    region_guide.set_script(AtlasRegionGuideScript)
+    region_guide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    column.add_child(region_guide)
     var route_note := Label.new()
     route_note.text = "Study each continent's people, conflicts and routes. New regions become reachable through campaign decisions."
     route_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -365,6 +373,7 @@ func _refresh_selection() -> void:
         str(continent.get("conflict", "")), str(continent.get("campaign_hook", ""))
     ]
     detail_locations.text = "SIGNATURE PLACES\n" + "  •  ".join(continent.get("signature_locations", []))
+    region_guide.call("set_continent", continent, atlas)
     detail_action_btn.visible = false
     if str(continent.get("id", "")) == "thalassar" and unlocked:
         detail_action_btn.text = "SAIL TO BRINEGATE COAST"
@@ -379,7 +388,7 @@ func _refresh_selection() -> void:
 func _draw() -> void:
     var atlas: Array = GameData.continents.get("continents", [])
     var portrait := size.y > size.x
-    var rect := Rect2(size.x * (0.04 if portrait else 0.025), size.y * (0.16 if portrait else 0.19), size.x * (0.92 if portrait else 0.625), size.y * (0.40 if portrait else 0.75))
+    var rect: Rect2 = AtlasLayoutScript.map_rect_for_size(size)
     draw_rect(rect, Color("#132630"), true)
     for i in range(1, 9):
         var x := rect.position.x + rect.size.x * float(i) / 9.0
