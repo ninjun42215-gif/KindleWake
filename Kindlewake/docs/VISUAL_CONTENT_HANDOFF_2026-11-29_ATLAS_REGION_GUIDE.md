@@ -122,7 +122,7 @@ The scene-smoke test now verifies:
 - Pre-change child head: `d030c1c84eaab8b862b5d602e0ece439f7e65914`.
 - UI implementation commit: `09b4a7d7f732b909136316c17e6001af67a9b398`.
 - Regression-test commit: `bc63ab06d314ad35ba79434abe812152ba5f8b57`.
-- Handoff commit: `RECORDED_AFTER_WRITE`.
+- Handoff commit: `5b81fe44322b21baf7873a17c9590900a318259e`.
 
 ### Verification status
 
