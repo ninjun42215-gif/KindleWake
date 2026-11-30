@@ -5,6 +5,8 @@
 **Project root:** `Kindlewake/`  
 **Branch:** `art/precision-mobile-virtual-stick-2026-11-30`  
 **Base:** `main` at `13f66ec19476c9af5ed2b5c81af95e4d8a026876`  
+**Implementation:** `5695cf6aaba1746950988726a733f347566ae200`  
+**Workflow correction:** `5f50a40d2880ccdc7503cdcc773fc9b1eead016f`  
 **Runtime:** Godot 4.2.2, GL Compatibility, Android, offline-first
 
 ## Repository inspection and scope
@@ -41,9 +43,20 @@ Added `tests/virtual_stick_test.gd` with focused checks for:
 
 Added `.github/workflows/virtual-stick-validation.yml` to run the official Godot 4.2.2 import, all-scene smoke test, focused touch regression and strict project suite on the exact branch/PR head.
 
-## Verification status
+## Verification status — exact tested code/workflow head `5f50a40d`
 
-Source and test implementation are committed. The workflow must complete on the exact final PR head before claiming Godot import or regression success. This handoff does not claim editor screenshots, rendered Android joystick appearance, physical touch ergonomics, frame pacing, or physical-device QA.
+- [Mobile Exploration Stick Validation #4](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46374051103) — **passed**: Godot 4.2.2 import, 20/20 scene smoke, 14/14 focused virtual-stick assertions, and 1,009/1,009 strict project checks.
+- [Project Health Audit #2357](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46374051006) — passed.
+- [Workflow YAML Lint #3481](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46374050913) — passed.
+- [Version Sync #846](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46374050940) — passed.
+- [Android Build #1406](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46374051008) — Godot import, scene smoke, strict suites, APK export and upload passed; emulator process-survival failed.
+- Android APK candidate artifact [#15356130564](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46374051008/artifacts/15356130564) (65,298,490-byte ZIP); diagnostics [#15355418765](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46374051008/artifacts/15355418765).
+
+The emulator screenshot is black. Logcat shows the existing GL Compatibility/SwiftShader path warning that the global shader-variable buffer exceeds the emulator's 16,384-byte limit, four `SceneShaderGLES3` link failures exceeding `GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)`, shader bind failure, Godot activity destruction, and process exit via signal 9. The workflow's Pixel overlay command also emits a malformed multi-line `cmd overlay enable-exclusive` invocation (`---`/overlay names are interpreted as shell commands). The APK installed and the activity initially launched, but no usable rendered screen was verified. This is an existing Android QA/rendering issue, not introduced by the virtual-stick component, which adds no shader.
+
+The first custom-workflow attempt (#2) failed before import because the downloaded Godot executable was not aliased to the `godot` command. The workflow was corrected in commit `5f50a40`; exact-head run #4 then passed all validation steps.
+
+No editor screenshots, rendered Android joystick appearance, physical touch ergonomics, frame pacing, or physical-device QA are claimed.
 
 Still required:
 1. Exact-head Godot 4.2.2 import and all-scene smoke.
