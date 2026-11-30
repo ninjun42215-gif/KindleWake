@@ -28,6 +28,10 @@ func _initialize() -> void:
             failures += 1
             push_error("Could not load scene: " + scene_path)
     _test_atlas_cartography()
+    call_deferred("_finish_scene_smoke")
+
+
+func _finish_scene_smoke() -> void:
     _test_atlas_region_guide()
     print("Scene smoke: %d loaded, %d failures" % [scene_paths.size() - failures, failures])
     quit(0 if failures == 0 else 1)
@@ -149,11 +153,16 @@ func _test_atlas_region_guide() -> void:
     var packed := load("res://GlobalAtlas.tscn") as PackedScene
     var atlas_root: Control = packed.instantiate() as Control if packed != null else null
     var integration_ok := atlas_root != null
+    if not integration_ok:
+        push_error("Could not instantiate GlobalAtlas for the regional guide integration test")
     if integration_ok:
+        atlas_root.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
         atlas_root.size = Vector2(720, 1280)
         root.add_child(atlas_root)
         var guide_node := _find_named_control(atlas_root, "RegionGuide")
         integration_ok = guide_node is VBoxContainer
+        if not integration_ok:
+            push_error("GlobalAtlas did not create a VBoxContainer named RegionGuide after entering the active scene tree")
         if integration_ok:
             for index in range(continents.size()):
                 atlas_root.call("_select_continent", index)
