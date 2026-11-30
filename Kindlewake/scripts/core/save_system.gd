@@ -152,9 +152,19 @@ func _decode_envelope(env: Dictionary) -> Dictionary:
 
     var meta: Dictionary = env["meta"]
     var version_value: Variant = meta.get("save_version", 1)
-    if typeof(version_value) not in [TYPE_INT, TYPE_FLOAT]:
+    var version: int = 0
+    if typeof(version_value) == TYPE_INT:
+        version = int(version_value)
+    elif typeof(version_value) == TYPE_FLOAT:
+        var numeric_version: float = float(version_value)
+        if not is_finite(numeric_version) or numeric_version < 1.0 or numeric_version != floor(numeric_version):
+            return {"ok": false, "error": "Save version metadata is invalid."}
+        # Compare before casting so an extremely large future version cannot overflow int.
+        if numeric_version > float(SAVE_VERSION):
+            return {"ok": false, "error": "Save was made by a newer version of the game."}
+        version = int(numeric_version)
+    else:
         return {"ok": false, "error": "Save version metadata is invalid."}
-    var version: int = int(version_value)
     if version < 1:
         return {"ok": false, "error": "Save version metadata is invalid."}
     if version > SAVE_VERSION:
