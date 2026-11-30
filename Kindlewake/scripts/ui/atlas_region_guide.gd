@@ -140,7 +140,7 @@ func _build_continent_brief(continent: Dictionary, compact: bool) -> PanelContai
     _brief_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     _brief_toggle.add_theme_font_size_override("font_size", 12 if compact else 13)
     _brief_toggle.add_theme_color_override("font_color", Color("#e4c991"))
-    _brief_toggle.mouse_filter = Control.MOUSE_FILTER_STOP
+    _brief_toggle.mouse_filter = Control.MOUSE_FILTER_PASS
     _brief_toggle.pressed.connect(_on_brief_toggle_pressed)
     stack.add_child(_brief_toggle)
 
@@ -266,7 +266,7 @@ func _build_region_card(region: Dictionary, all_continents: Array, compact: bool
     hub_row.add_theme_constant_override("separation", 8)
     hub_panel.add_child(hub_row)
     var hub_label := _make_label("REGIONAL HUB", 10 if compact else 11, Color("#8fb8b1"))
-    hub_label.custom_minimum_size.x = 94
+    hub_label.custom_minimum_size = Vector2(94, 0)
     hub_row.add_child(hub_label)
     var hub_name := _make_label(str(region.get("hub", "Unrecorded")), 12 if compact else 13, Color("#e4c991"))
     hub_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
