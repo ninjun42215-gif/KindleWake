@@ -107,11 +107,15 @@ func _test_atlas_region_guide() -> void:
     var region_total := 0
     var seen_ids: Dictionary = {}
     var mappings_valid := continents.size() == 7
+    var briefs_valid := continents.size() == 7
     for continent_value in continents:
         if typeof(continent_value) != TYPE_DICTIONARY:
             mappings_valid = false
+            briefs_valid = false
             continue
         var continent: Dictionary = continent_value
+        if not AtlasRegionGuideScript.has_complete_continent_brief(continent):
+            briefs_valid = false
         for region_value in continent.get("regions", []):
             if typeof(region_value) != TYPE_DICTIONARY:
                 mappings_valid = false
@@ -128,6 +132,11 @@ func _test_atlas_region_guide() -> void:
         push_error("Regional biome atlas must map seven continents and 31 unique region IDs")
     else:
         print("  ok    seven continents and all 31 unique region IDs map to biome cells")
+    if not briefs_valid:
+        failures += 1
+        push_error("All seven continents must retain climate, ruling power, conflict and campaign-hook text")
+    else:
+        print("  ok    all seven continent briefs use complete authored world data")
 
     var named_link := AtlasRegionGuideScript.region_link_label("orrowen_weald", continents)
     var transport_link := AtlasRegionGuideScript.region_link_label("eldrimar_by_ship", continents)
@@ -149,23 +158,67 @@ func _test_atlas_region_guide() -> void:
             for index in range(continents.size()):
                 atlas_root.call("_select_continent", index)
                 var regions: Array = continents[index].get("regions", [])
-                if guide_node.get_child_count() != regions.size() + 2:
+                if guide_node.get_child_count() != regions.size() + 3:
                     integration_ok = false
                     break
                 if guide_node.mouse_filter != Control.MOUSE_FILTER_IGNORE:
                     integration_ok = false
                     break
+
+                var brief_panel := guide_node.get_child(2) as Control
+                var brief_toggle := _find_named_control(brief_panel, "BriefToggle") as Button
+                var brief_body := _find_named_control(brief_panel, "BriefBody") as VBoxContainer
+                var continent: Dictionary = continents[index]
+                if brief_toggle == null or brief_body == null:
+                    integration_ok = false
+                    break
+                if brief_toggle.mouse_filter != Control.MOUSE_FILTER_STOP or brief_toggle.custom_minimum_size.y < 40.0:
+                    integration_ok = false
+                    break
+                if brief_body.visible or brief_body.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+                    integration_ok = false
+                    break
+                if not _brief_value_matches(brief_body, "Climate", str(continent.get("climate", ""))):
+                    integration_ok = false
+                    break
+                if not _brief_value_matches(brief_body, "RulingPower", str(continent.get("ruling_power", ""))):
+                    integration_ok = false
+                    break
+                if not _brief_value_matches(brief_body, "Conflict", str(continent.get("conflict", ""))):
+                    integration_ok = false
+                    break
+                if not _brief_value_matches(brief_body, "CampaignHook", str(continent.get("campaign_hook", ""))):
+                    integration_ok = false
+                    break
+
+                guide_node.call("_on_brief_toggle_pressed")
+                if not brief_body.visible or not brief_toggle.text.contains("HIDE"):
+                    integration_ok = false
+                    break
+                guide_node.call("_on_brief_toggle_pressed")
+                if brief_body.visible or not brief_toggle.text.contains("SHOW"):
+                    integration_ok = false
+                    break
+
                 if not regions.is_empty():
-                    var first_card := guide_node.get_child(2) as Control
+                    var first_card := guide_node.get_child(3) as Control
                     if first_card == null or first_card.mouse_filter != Control.MOUSE_FILTER_IGNORE:
                         integration_ok = false
                         break
         atlas_root.free()
     if not integration_ok:
         failures += 1
-        push_error("GlobalAtlas did not build input-transparent region cards for all seven continents")
+        push_error("GlobalAtlas did not build readable region cards and a working input-safe continent brief for all seven continents")
     else:
-        print("  ok    GlobalAtlas builds each region dossier inside the existing scroll panel")
+        print("  ok    seven mobile dossiers build readable cards and a 42px, collapsible authored brief")
+
+
+func _brief_value_matches(body: Control, node_name: String, expected: String) -> bool:
+    var entry := body.get_node_or_null(node_name) as Control
+    if entry == null:
+        return false
+    var value := entry.get_node_or_null("Value") as Label
+    return value != null and value.text == expected
 
 
 func _find_named_control(parent: Node, target_name: String) -> Control:
