@@ -86,3 +86,44 @@ The updated headless scene smoke test now checks:
 ## Safety
 
 Keep the child PR draft and unmerged pending exact-head Godot verification and editor/mobile review. No merge, force-push, branch deletion, main write, repository-setting change or release publication is part of this work.
+
+
+## 30 November 2026 — mobile dossier hierarchy and continent brief
+
+A follow-up UX pass refines the existing regional field guide without introducing another art pack or changing authored world data.
+
+### Delivered
+
+- Rebuilt each regional card with a numbered region eyebrow, stronger name/biome hierarchy, 44 × 44 biome medallion, highlighted regional-hub strip and separately headed settlement, dungeon and connection groups.
+- Raised compact/mobile list text from 10–11 px to 12 px and desktop list text to 13 px; region names now use 15 px compact / 17 px desktop.
+- Added a collapsed-by-default **CONTINENT BRIEF** disclosure inside the existing atlas ScrollContainer. It reveals the already-authored climate, ruling power, current conflict and campaign thread for the selected continent.
+- The disclosure uses a 42 px minimum touch target. Only its button receives pointer input; all card/brief decoration remains input-transparent so the existing ScrollContainer keeps vertical swipe navigation.
+- No new image, font, audio, shader, plugin, third-party asset, or import setting was added. The existing 704 × 64 biome SVG remains the only atlas texture loaded by this guide.
+
+### Preservation
+
+No continent/region records, route links, map coordinates, unlock flags, campaign/story text, diplomacy, travel action, encounter rule, save data, schema, project version, Android package or permissions changed. The brief text is read verbatim from the selected continent's existing `climate`, `ruling_power`, `conflict` and `campaign_hook` fields; no lore was invented.
+
+### Regression coverage
+
+The scene-smoke test now verifies:
+- all seven continents have complete source fields for the brief;
+- all 31 unique region IDs still map to valid biome cells;
+- each selected continent builds the expected card count;
+- the brief displays exact authored text for all four fields;
+- the brief starts collapsed and opens/closes through its one-button handler;
+- the disclosure button has a 42 px touch target and receives input while decorative containers ignore it;
+- region cards remain input-transparent.
+
+### Exact refs
+
+- Parent branch: `art/cartographic-world-atlas-details-2026-11-23` at `914abbc32dd8f43c9c2d61e181e86d7800bae0b3`.
+- Working branch / PR: `art/atlas-region-field-guide-2026-11-29` / [PR #190](https://github.com/ninjun42215-gif/KindleWake/pull/190).
+- Pre-change child head: `d030c1c84eaab8b862b5d602e0ece439f7e65914`.
+- UI implementation commit: `09b4a7d7f732b909136316c17e6001af67a9b398`.
+- Regression-test commit: `bc63ab06d314ad35ba79434abe812152ba5f8b57`.
+- Handoff commit: `RECORDED_AFTER_WRITE`.
+
+### Verification status
+
+The repository has no local Godot executable in this execution environment. Exact-head Godot 4.2.2 import, scene smoke, Android emulator screenshot/OCR and physical-device touch review must be performed by CI/editor/device. Do not claim runtime visual approval from static inspection alone. The asset itself is unchanged; its 176 KiB RGBA8 figure remains an estimate, not measured VRAM residency.
