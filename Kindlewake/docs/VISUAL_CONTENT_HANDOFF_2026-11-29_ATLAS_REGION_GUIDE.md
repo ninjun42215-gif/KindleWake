@@ -97,7 +97,7 @@ A follow-up UX pass refines the existing regional field guide without introducin
 - Rebuilt each regional card with a numbered region eyebrow, stronger name/biome hierarchy, 44 × 44 biome medallion, highlighted regional-hub strip and separately headed settlement, dungeon and connection groups.
 - Raised compact/mobile list text from 10–11 px to 12 px and desktop list text to 13 px; region names now use 15 px compact / 17 px desktop.
 - Added a collapsed-by-default **CONTINENT BRIEF** disclosure inside the existing atlas ScrollContainer. It reveals the already-authored climate, ruling power, current conflict and campaign thread for the selected continent.
-- The disclosure uses a 42 px minimum touch target. Only its button receives pointer input; all card/brief decoration remains input-transparent so the existing ScrollContainer keeps vertical swipe navigation.
+- The disclosure uses a 42 px minimum touch target and a pass-through mouse filter: it responds to taps while allowing unhandled drag gestures to propagate toward the existing ScrollContainer. All card/brief decoration remains input-transparent.
 - No new image, font, audio, shader, plugin, third-party asset, or import setting was added. The existing 704 × 64 biome SVG remains the only atlas texture loaded by this guide.
 
 ### Preservation
@@ -112,7 +112,7 @@ The scene-smoke test now verifies:
 - each selected continent builds the expected card count;
 - the brief displays exact authored text for all four fields;
 - the brief starts collapsed and opens/closes through its one-button handler;
-- the disclosure button has a 42 px touch target and receives input while decorative containers ignore it;
+- the disclosure button has a 42 px touch target and uses pass-through input while decorative containers ignore it;
 - region cards remain input-transparent.
 
 ### Exact refs
@@ -122,7 +122,7 @@ The scene-smoke test now verifies:
 - Pre-change child head: `d030c1c84eaab8b862b5d602e0ece439f7e65914`.
 - UI implementation commit: `09b4a7d7f732b909136316c17e6001af67a9b398`.
 - Regression-test commit: `bc63ab06d314ad35ba79434abe812152ba5f8b57`.
-- Handoff commit: `5b81fe44322b21baf7873a17c9590900a318259e`.
+- Handoff: this file is included in the current PR head; use PR #190 metadata for the exact branch SHA.
 
 ### Verification status
 
