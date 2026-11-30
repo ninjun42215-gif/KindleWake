@@ -132,3 +132,13 @@ The repository has no local Godot executable in this execution environment. Exac
 ### Exact-head CI routing — 30 November 2026
 
 PR #190 was temporarily retargeted to `main` after the UI/test commits so the repository's main-targeted Godot import, strict-test and Android workflows can evaluate the exact child head. This is a CI-only base-branch change: no merge, auto-merge, release, or main-branch write is authorized. Once exact-head runs are terminal and their artifacts are reviewed, restore the PR base to its intended parent branch `art/cartographic-world-atlas-details-2026-11-23` (PR #176).
+
+
+### First exact-head build findings — 30 November 2026
+
+The first main-targeted Android build (workflow run [#46370320505](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46370320505), run #1401) completed Godot 4.2.2 import and loaded all 20 scenes, then stopped in the headless scene-smoke stage before APK export or emulator launch.
+
+- The route-label assertion exposed title-casing of every word in fallback transport labels. The formatter now uppercases only the first character, preserving sentence case (commit `5a821be675430d4c13725b7865ac162133850bec`).
+- A second atlas integration assertion failed without identifying its exact branch. The scene-smoke test now reports the failing continent and specific control/data condition (commit `0444e6eb0b06db74569d91ce9506ba088db7db51`).
+- No APK was exported by run #1401, and no Android emulator result is available from that run.
+- The next exact-head run must pass the atlas smoke assertions before any visual/device claim is made.
