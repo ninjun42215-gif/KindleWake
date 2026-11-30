@@ -71,7 +71,10 @@ static func region_link_label(link_id: String, continents: Array) -> String:
             var region: Dictionary = region_value
             if str(region.get("id", "")) == link_id:
                 return str(region.get("name", link_id))
-    return link_id.replace("_", " ").capitalize()
+    var readable := link_id.replace("_", " ")
+    if readable.is_empty():
+        return readable
+    return readable.left(1).to_upper() + readable.substr(1)
 
 
 func set_continent(continent: Dictionary, all_continents: Array = []) -> void:
