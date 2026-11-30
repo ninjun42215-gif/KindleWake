@@ -172,7 +172,7 @@ func _test_atlas_region_guide() -> void:
                 if brief_toggle == null or brief_body == null:
                     integration_ok = false
                     break
-                if brief_toggle.mouse_filter != Control.MOUSE_FILTER_STOP or brief_toggle.custom_minimum_size.y < 40.0:
+                if brief_toggle.mouse_filter != Control.MOUSE_FILTER_PASS or brief_toggle.custom_minimum_size.y < 40.0:
                     integration_ok = false
                     break
                 if brief_body.visible or brief_body.mouse_filter != Control.MOUSE_FILTER_IGNORE:
