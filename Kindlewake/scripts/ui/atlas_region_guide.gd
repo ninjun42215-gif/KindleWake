@@ -38,15 +38,26 @@ const REGION_ICON_CELLS: Dictionary = {
     "sevenfold_meridian": 7
 }
 
+var _brief_body: VBoxContainer
+var _brief_toggle: Button
+
+
 func _ready() -> void:
     size_flags_horizontal = Control.SIZE_EXPAND_FILL
     mouse_filter = Control.MOUSE_FILTER_IGNORE
     texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-    add_theme_constant_override("separation", 6)
+    add_theme_constant_override("separation", 7)
 
 
 static func icon_cell_for_region(region_id: String) -> int:
     return int(REGION_ICON_CELLS.get(region_id, -1))
+
+
+static func has_complete_continent_brief(continent: Dictionary) -> bool:
+    for key in ["climate", "ruling_power", "conflict", "campaign_hook"]:
+        if str(continent.get(key, "")).strip_edges().is_empty():
+            return false
+    return true
 
 
 static func region_link_label(link_id: String, continents: Array) -> String:
@@ -67,6 +78,8 @@ func set_continent(continent: Dictionary, all_continents: Array = []) -> void:
     for child in get_children():
         remove_child(child)
         child.free()
+    _brief_body = null
+    _brief_toggle = null
 
     var viewport_size: Vector2 = get_viewport_rect().size
     var compact: bool = viewport_size.x < 800.0 or viewport_size.y > viewport_size.x
@@ -83,6 +96,8 @@ func set_continent(continent: Dictionary, all_continents: Array = []) -> void:
     separator.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(separator)
 
+    add_child(_build_continent_brief(continent, compact))
+
     if regions.is_empty():
         var empty := Label.new()
         empty.text = "No regional records are charted for this continent."
@@ -91,43 +106,123 @@ func set_continent(continent: Dictionary, all_continents: Array = []) -> void:
         add_child(empty)
         return
 
-    for region_value in regions:
+    for index in range(regions.size()):
+        var region_value: Variant = regions[index]
         if typeof(region_value) != TYPE_DICTIONARY:
             continue
-        add_child(_build_region_card(region_value, all_continents, compact))
+        var region: Dictionary = region_value
+        add_child(_build_region_card(region, all_continents, compact, index + 1))
 
 
-func _build_region_card(region: Dictionary, all_continents: Array, compact: bool) -> PanelContainer:
+func _build_continent_brief(continent: Dictionary, compact: bool) -> PanelContainer:
+    var panel := PanelContainer.new()
+    panel.name = "ContinentBrief"
+    panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color("#182a33")
+    style.border_color = Color("#8a754f")
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(7)
+    style.set_content_margin_all(7 if compact else 9)
+    panel.add_theme_stylebox_override("panel", style)
+
+    var stack := VBoxContainer.new()
+    stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    stack.add_theme_constant_override("separation", 5)
+    panel.add_child(stack)
+
+    _brief_toggle = Button.new()
+    _brief_toggle.name = "BriefToggle"
+    _brief_toggle.text = "CONTINENT BRIEF  ·  SHOW"
+    _brief_toggle.custom_minimum_size = Vector2(0, 42)
+    _brief_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    _brief_toggle.add_theme_font_size_override("font_size", 12 if compact else 13)
+    _brief_toggle.add_theme_color_override("font_color", Color("#e4c991"))
+    _brief_toggle.mouse_filter = Control.MOUSE_FILTER_STOP
+    _brief_toggle.pressed.connect(_on_brief_toggle_pressed)
+    stack.add_child(_brief_toggle)
+
+    _brief_body = VBoxContainer.new()
+    _brief_body.name = "BriefBody"
+    _brief_body.visible = false
+    _brief_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    _brief_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _brief_body.add_theme_constant_override("separation", 6)
+    stack.add_child(_brief_body)
+
+    _add_brief_entry(_brief_body, "Climate", "CLIMATE", str(continent.get("climate", "Unrecorded")), compact)
+    _add_brief_entry(_brief_body, "RulingPower", "RULING POWER", str(continent.get("ruling_power", "Unrecorded")), compact)
+    _add_brief_entry(_brief_body, "Conflict", "CURRENT CONFLICT", str(continent.get("conflict", "Unrecorded")), compact)
+    _add_brief_entry(_brief_body, "CampaignHook", "CAMPAIGN THREAD", str(continent.get("campaign_hook", "Unrecorded")), compact)
+    return panel
+
+
+func _on_brief_toggle_pressed() -> void:
+    if _brief_body == null or _brief_toggle == null:
+        return
+    _brief_body.visible = not _brief_body.visible
+    _brief_toggle.text = "CONTINENT BRIEF  ·  HIDE" if _brief_body.visible else "CONTINENT BRIEF  ·  SHOW"
+
+
+func _add_brief_entry(parent: VBoxContainer, node_name: String, heading_text: String, value_text: String, compact: bool) -> void:
+    var entry := VBoxContainer.new()
+    entry.name = node_name
+    entry.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    entry.add_theme_constant_override("separation", 1)
+
+    var heading := Label.new()
+    heading.name = "Heading"
+    heading.text = heading_text
+    heading.add_theme_font_size_override("font_size", 10 if compact else 11)
+    heading.add_theme_color_override("font_color", Color("#8fb8b1"))
+    heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    entry.add_child(heading)
+
+    var value := Label.new()
+    value.name = "Value"
+    value.text = value_text
+    value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    value.add_theme_font_size_override("font_size", 12 if compact else 13)
+    value.add_theme_color_override("font_color", Color("#d7dfd8"))
+    value.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    entry.add_child(value)
+    parent.add_child(entry)
+
+
+func _build_region_card(region: Dictionary, all_continents: Array, compact: bool, region_number: int) -> PanelContainer:
     var card := PanelContainer.new()
     card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
     var style := StyleBoxFlat.new()
     style.bg_color = Color("#21343c")
-    style.border_color = Color("#6b6048")
+    style.border_color = Color("#81704f")
     style.set_border_width_all(1)
-    style.set_corner_radius_all(6)
-    style.set_content_margin_all(7 if compact else 9)
+    style.set_corner_radius_all(7)
+    style.set_content_margin_all(8 if compact else 10)
     card.add_theme_stylebox_override("panel", style)
 
     var content := VBoxContainer.new()
     content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    content.add_theme_constant_override("separation", 3)
+    content.add_theme_constant_override("separation", 6)
     card.add_child(content)
 
     var header := HBoxContainer.new()
     header.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    header.add_theme_constant_override("separation", 8)
+    header.add_theme_constant_override("separation", 9)
     content.add_child(header)
 
     var icon_frame := PanelContainer.new()
-    icon_frame.custom_minimum_size = Vector2(42, 42)
+    icon_frame.custom_minimum_size = Vector2(44, 44)
     icon_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var icon_style := StyleBoxFlat.new()
     icon_style.bg_color = Color("#172832")
-    icon_style.border_color = Color("#85734e")
+    icon_style.border_color = Color("#9a8055")
     icon_style.set_border_width_all(1)
-    icon_style.set_corner_radius_all(5)
+    icon_style.set_corner_radius_all(6)
     icon_frame.add_theme_stylebox_override("panel", icon_style)
     header.add_child(icon_frame)
 
@@ -141,7 +236,7 @@ func _build_region_card(region: Dictionary, all_continents: Array, compact: bool
         icon.texture = atlas_region
         icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
         icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-        icon.custom_minimum_size = Vector2(38, 38)
+        icon.custom_minimum_size = Vector2(40, 40)
         icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
         icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
         icon_frame.add_child(icon)
@@ -152,20 +247,59 @@ func _build_region_card(region: Dictionary, all_continents: Array, compact: bool
     title_stack.add_theme_constant_override("separation", 1)
     header.add_child(title_stack)
 
-    title_stack.add_child(_make_label(str(region.get("name", region_id)), 14 if compact else 16, Color("#f0d49a")))
-    title_stack.add_child(_make_label(str(region.get("biome", "Uncharted terrain")), 10 if compact else 12, Color("#8fb8b1")))
+    title_stack.add_child(_make_label("REGION %02d" % region_number, 10 if compact else 11, Color("#8fa9a8")))
+    title_stack.add_child(_make_label(str(region.get("name", region_id)), 15 if compact else 17, Color("#f0d49a")))
+    title_stack.add_child(_make_label(str(region.get("biome", "Uncharted terrain")), 11 if compact else 12, Color("#8fb8b1")))
 
-    content.add_child(_make_label("HUB  " + str(region.get("hub", "Unrecorded")), 11 if compact else 12, Color("#d9c99f")))
-    content.add_child(_make_label("SETTLEMENTS  " + _join_values(region.get("towns", []), all_continents, false), 10 if compact else 11, Color("#c4d0ca")))
-    content.add_child(_make_label("DUNGEONS  " + _join_values(region.get("dungeons", []), all_continents, false), 10 if compact else 11, Color("#c4d0ca")))
-    content.add_child(_make_label("CONNECTIONS  " + _join_values(region.get("links", []), all_continents, true), 10 if compact else 11, Color("#d6b77d")))
+    var hub_panel := PanelContainer.new()
+    hub_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var hub_style := StyleBoxFlat.new()
+    hub_style.bg_color = Color("#182831")
+    hub_style.border_color = Color("#786746")
+    hub_style.set_border_width_all(1)
+    hub_style.set_corner_radius_all(5)
+    hub_style.set_content_margin_all(6)
+    hub_panel.add_theme_stylebox_override("panel", hub_style)
+
+    var hub_row := HBoxContainer.new()
+    hub_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hub_row.add_theme_constant_override("separation", 8)
+    hub_panel.add_child(hub_row)
+    var hub_label := _make_label("REGIONAL HUB", 10 if compact else 11, Color("#8fb8b1"))
+    hub_label.custom_minimum_size.x = 94
+    hub_row.add_child(hub_label)
+    var hub_name := _make_label(str(region.get("hub", "Unrecorded")), 12 if compact else 13, Color("#e4c991"))
+    hub_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    hub_row.add_child(hub_name)
+    content.add_child(hub_panel)
+
+    var towns: Array = region.get("towns", [])
+    var dungeons: Array = region.get("dungeons", [])
+    var links: Array = region.get("links", [])
+    _add_card_section(content, "SETTLEMENTS", towns, all_continents, false, compact, Color("#b8c9bd"))
+    _add_card_section(content, "DUNGEONS", dungeons, all_continents, false, compact, Color("#c5c8c0"))
+    _add_card_section(content, "CONNECTIONS", links, all_continents, true, compact, Color("#d6b77d"))
     return card
+
+
+func _add_card_section(parent: VBoxContainer, heading: String, values: Array, all_continents: Array, resolve_links: bool, compact: bool, tint: Color) -> void:
+    var section := VBoxContainer.new()
+    section.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    section.add_theme_constant_override("separation", 1)
+
+    var heading_label := _make_label("%s  ·  %d" % [heading, values.size()], 10 if compact else 11, Color("#8fb8b1"))
+    section.add_child(heading_label)
+
+    var value_label := _make_label(_join_values(values, all_continents, resolve_links), 12 if compact else 13, tint)
+    section.add_child(value_label)
+    parent.add_child(section)
 
 
 func _make_label(value: String, font_size: int, tint: Color) -> Label:
     var label := Label.new()
     label.text = value
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     label.add_theme_font_size_override("font_size", font_size)
     label.add_theme_color_override("font_color", tint)
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -179,4 +313,4 @@ func _join_values(values: Array, all_continents: Array, resolve_links: bool) -> 
         if resolve_links:
             label = region_link_label(label, all_continents)
         parts.append(label)
-    return " · ".join(parts) if not parts.is_empty() else "None recorded"
+    return "  ·  ".join(parts) if not parts.is_empty() else "None recorded"
