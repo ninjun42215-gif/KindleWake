@@ -127,3 +127,8 @@ The scene-smoke test now verifies:
 ### Verification status
 
 The repository has no local Godot executable in this execution environment. Exact-head Godot 4.2.2 import, scene smoke, Android emulator screenshot/OCR and physical-device touch review must be performed by CI/editor/device. Do not claim runtime visual approval from static inspection alone. The asset itself is unchanged; its 176 KiB RGBA8 figure remains an estimate, not measured VRAM residency.
+
+
+### Exact-head CI routing — 30 November 2026
+
+PR #190 was temporarily retargeted to `main` after the UI/test commits so the repository's main-targeted Godot import, strict-test and Android workflows can evaluate the exact child head. This is a CI-only base-branch change: no merge, auto-merge, release, or main-branch write is authorized. Once exact-head runs are terminal and their artifacts are reviewed, restore the PR base to its intended parent branch `art/cartographic-world-atlas-details-2026-11-23` (PR #176).
