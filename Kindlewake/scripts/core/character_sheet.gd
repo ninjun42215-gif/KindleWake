@@ -417,11 +417,13 @@ static func from_dict(d: Dictionary):
     s.loyalty = clampi(int(d.get("loyalty", 50)), 0, 100)
     s.traits = TraitSystemScript.normalized_ids(d.get("traits", []))
     s.trait_history = (d.get("trait_history", []) as Array).duplicate(true)
-    var personality: Dictionary = d.get("personality", {})
-    s.stress = clampi(int(personality.get("stress", 0)), 0, 100)
-    s.memories = (personality.get("memories", []) as Array).duplicate(true)
-    s.behavior = (personality.get("behavior", {}) as Dictionary).duplicate(true)
-    s.ambition = (personality.get("ambition", {}) as Dictionary).duplicate(true)
+    var personality_value: Variant = d.get("personality", {})
+    var personality: Dictionary = personality_value if typeof(personality_value) == TYPE_DICTIONARY else {}
+    var normalized_personality: Dictionary = PersonalitySystemScript.normalize_state(personality)
+    s.stress = int(normalized_personality.get("stress", 0))
+    s.memories = (normalized_personality.get("memories", []) as Array).duplicate(true)
+    s.behavior = (normalized_personality.get("behavior", {}) as Dictionary).duplicate(true)
+    s.ambition = (normalized_personality.get("ambition", {}) as Dictionary).duplicate(true)
     s.xp = clampi(int(d.get("xp", 0)), 0, maxi(0, exp_to_next_for(s.level) - 1))
     if s.level >= MAX_LEVEL:
         s.xp = 0
