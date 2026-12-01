@@ -1308,9 +1308,9 @@ func _test_battlefield_surface_style() -> void:
     check(atlas_source.contains("id=\"grass_v1\"") and atlas_source.contains("id=\"cliff_v2\""), "surface atlas includes the first and final terrain variants")
     check(not atlas_source.contains("href=") and not atlas_source.contains("<image"), "surface atlas has no external or embedded raster resources")
     var boss_battle_source: String = FileAccess.get_file_as_string("res://scripts/ui/battle_scene.gd")
-    check(commander_battle_source.contains("battlefield_surface_style.draw_tile(self, tid, top, cell)"), "battle scene draws the cached surface atlas for each supported tile")
-    check(commander_battle_source.contains("if not has_surface_detail:"), "battle scene keeps primitive fallback details when the atlas is unavailable")
-    check(commander_battle_source.contains('tid == "water"') and commander_battle_source.contains('m.terrain_defs.get("ford", {})'), "legacy traversable water receives ford coloring without changing movement rules")
+    check(boss_battle_source.contains("battlefield_surface_style.draw_tile(self, tid, top, cell)"), "battle scene draws the cached surface atlas for each supported tile")
+    check(boss_battle_source.contains("if not has_surface_detail:"), "battle scene keeps primitive fallback details when the atlas is unavailable")
+    check(boss_battle_source.contains('tid == "water"') and boss_battle_source.contains('m.terrain_defs.get("ford", {})'), "legacy traversable water receives ford coloring without changing movement rules")
 
 
 func _test_turn_queue() -> void:
