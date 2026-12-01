@@ -148,3 +148,20 @@ The report's own fair benchmark is 60–90%. This suggests encounter difficulty 
 - Remaining blockers: GLES3 shader/rendering failure and unexplained signal-9 process exit; main Android visual gate false-positive; PR #189 PNG export preflight; physical-device testing; production signing/reviewer configuration; release-manifest source SHA; and encounter balance review.
 
 **Release decision: HOLD.** No merge, force-push, branch deletion, repository-setting change, secret access or release publication occurred.
+
+
+## Additional verification of PR #164 Android candidate (independent artifact inspection)
+
+I re-downloaded and opened the exact-head [PR #164 Android test-log artifact #15112392796](https://github.com/ninjun42215-gif/KindleWake/actions/runs/45810983519/artifacts/15112392796) and the APK artifact #15114535341.
+
+- [Android Build #45810983519](https://github.com/ninjun42215-gif/KindleWake/actions/runs/45810983519) completed successfully on PR head `f6a4fb0b9ce3b653f96d146aef9022bcca558fb2`; its checkout was synthetic merge commit `b412f70` (PR head into main `13f66ec`).
+- The Pixel 5 API 35 Google APIs screenshot was visually inspected: the KindleWake title and menu labels are visible and legible. OCR output includes `KINDLEWAKE`, `NEW GAME` and `SETTINGS`. Activity dumpsys shows the Godot activity resumed. Captured logcat has no SceneShaderGLES3 / GL_MAX_FRAGMENT_UNIFORM_VECTORS failures and no Java/native fatal exception.
+- APK archive SHA-256: `603b5425cb40dfd70ea396f636d1a99390931885c941060b89b692a385e342a0`.
+- Extracted APK SHA-256: `3443c5e6c552224ae378d52a22b3ea045a84380e98a01de5ec46cf7d99096998`.
+- APK size: 65,852,762 bytes. ZIP and inner APK integrity checks passed. It is still a CI/test-signed candidate, not a production release.
+
+This independently confirms that PR #164's Google APIs/default-graphics + OCR route renders the title screen where the old AOSP ATD/SwiftShader route yields a black screen. It does not prove tap activation or physical-device compatibility. PR #164 remains draft and requires human workflow/security review.
+
+## Run 19 QA handoff CI
+
+On initial report head `9943855b67a7dc463011038623d53a6a079d9b10` (31 ahead / 0 behind main), exact-head Project Health #46634365612, Workflow YAML Lint #46634365762 and Version Sync #46634365628 passed. Android Build #46634365795 was still in progress at the last poll; no outcome or artifact is claimed for that head in this report.
