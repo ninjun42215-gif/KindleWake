@@ -55,7 +55,11 @@ The same allowlisted BossPortraitResolverScript.load_commander_portrait() call i
 
 The parent PR #194 recorded Godot 4.2.2 import, 20/20 scene smoke and 1,101 strict checks passing on its own exact head. Those results do not validate this child branch.
 
-This child adds five assertions; the expected strict-suite count is therefore 1,106 if no other tests change. Exact-head Godot import, scene smoke, strict tests and workflow lint must run after the child PR is opened. No result is claimed before those workflows complete.
+This child adds five assertions; the expected strict-suite count is therefore 1,106 if no other tests change.
+
+- [Workflow YAML Lint #3513](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46598468309) passed on initial handoff/code head cfe2b5b3c19f23b2bd44b79218ce1f3f44839a43; all reported lint and repository-safety steps completed successfully.
+- The available workflow-run lookup does not expose the push-triggered Visual Content Validation result. Exact-head Godot import, scene smoke and strict-suite execution therefore remain unverified; no result is claimed.
+- The project defines Visual Content Validation for pushes to art/** branches. Its exact run still needs to be inspected before this child can be considered engine-verified.
 
 ## Human QA still required
 
