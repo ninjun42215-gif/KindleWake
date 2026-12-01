@@ -263,9 +263,9 @@ func _test_art_assets() -> void:
     check(BossPortraitResolverScript.expected_portrait_id("roadreaver").is_empty(), "ordinary enemy IDs are not in the named boss portrait allowlist")
     check(BossPortraitResolverScript.load_commander_portrait("roadreaver", "roadreaver") == null, "ordinary enemy portrait IDs are not promoted to commander art")
     check(BossPortraitResolverScript.load_commander_portrait("boss_hollow_hart", "iron_veteran") == null, "a boss cannot fall back to another character's shared portrait")
-    var boss_battle_source := FileAccess.get_file_as_string("res://scripts/ui/battle_scene.gd")
-    check(boss_battle_source.contains("if u.team == \"enemy\" and u.is_commander"), "only enemy commanders request painted timeline portraits")
-    check(boss_battle_source.contains("BossPortraitResolverScript.load_commander_portrait"), "battle timeline uses the tested boss portrait resolver")
+    var commander_battle_source := FileAccess.get_file_as_string("res://scripts/ui/battle_scene.gd")
+    check(commander_battle_source.contains("if u.team == \"enemy\" and u.is_commander"), "only enemy commanders request painted timeline portraits")
+    check(commander_battle_source.contains("BossPortraitResolverScript.load_commander_portrait"), "battle timeline uses the tested boss portrait resolver")
 
     for kind in ["soldier", "orc"]:
         for anim in ["idle", "walk", "attack", "hurt", "death"]:
@@ -1308,9 +1308,9 @@ func _test_battlefield_surface_style() -> void:
     check(atlas_source.contains("id=\"grass_v1\"") and atlas_source.contains("id=\"cliff_v2\""), "surface atlas includes the first and final terrain variants")
     check(not atlas_source.contains("href=") and not atlas_source.contains("<image"), "surface atlas has no external or embedded raster resources")
     var boss_battle_source: String = FileAccess.get_file_as_string("res://scripts/ui/battle_scene.gd")
-    check(boss_battle_source.contains("battlefield_surface_style.draw_tile(self, tid, top, cell)"), "battle scene draws the cached surface atlas for each supported tile")
-    check(boss_battle_source.contains("if not has_surface_detail:"), "battle scene keeps primitive fallback details when the atlas is unavailable")
-    check(boss_battle_source.contains('tid == "water"') and boss_battle_source.contains('m.terrain_defs.get("ford", {})'), "legacy traversable water receives ford coloring without changing movement rules")
+    check(commander_battle_source.contains("battlefield_surface_style.draw_tile(self, tid, top, cell)"), "battle scene draws the cached surface atlas for each supported tile")
+    check(commander_battle_source.contains("if not has_surface_detail:"), "battle scene keeps primitive fallback details when the atlas is unavailable")
+    check(commander_battle_source.contains('tid == "water"') and commander_battle_source.contains('m.terrain_defs.get("ford", {})'), "legacy traversable water receives ford coloring without changing movement rules")
 
 
 func _test_turn_queue() -> void:
