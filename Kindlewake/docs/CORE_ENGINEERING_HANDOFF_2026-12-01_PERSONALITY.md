@@ -14,7 +14,7 @@ This is a focused child PR stacked on [PR #168 — Guard optional character appe
 - Parent branch: `fix/character-sheet-appearance-save-guard-2026-11-20`
 - Parent head at branch creation: `e33a591ba5e08a9802499e9e5979d81ea990c0cc`
 - Child branch: `fix/personality-save-normalization-2026-12-01`
-- New PR: pending creation
+- New PR: [#193 — Normalize malformed personality data during character restore](https://github.com/ninjun42215-gif/KindleWake/pull/193)
 
 ## Problem
 
@@ -78,4 +78,4 @@ No new CI result is claimed yet. Exact-head Project Health, Workflow YAML Lint, 
 
 ## CI routing note
 
-The child PR is temporarily targeted at `main` to trigger the repository's default `pull_request` workflows, which are configured for PRs targeting `main`. After exact-head checks complete, restore the intended stacked base `fix/character-sheet-appearance-save-guard-2026-11-20` before leaving the PR open. Do not merge this child independently of PR #168.
+The child PR was temporarily targeted at `main` to invoke the repository's default PR workflows. Workflow YAML Lint run #3495 passed on the initial implementation/test head `628c9c7068c5c6d402136ca51da65b050e609868`; this is not a full gameplay or Android test result. Restore the intended stacked base `fix/character-sheet-appearance-save-guard-2026-11-20` after any exact-head checks. Do not merge this child independently of PR #168.
