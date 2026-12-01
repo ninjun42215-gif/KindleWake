@@ -11,6 +11,7 @@ const CombatCalcScript = preload("res://scripts/battle/combat_calc.gd")
 const PartyStateScript = preload("res://scripts/core/party_state.gd")
 const PartyScreenScript = preload("res://scripts/ui/party_screen.gd")
 const PortraitResolverScript = preload("res://scripts/ui/portrait_resolver.gd")
+const BossPortraitResolverScript = preload("res://scripts/ui/boss_portrait_resolver.gd")
 ## Milestone 1 battle scene: isometric placeholder rendering, touch/mouse input and a HUD built in code.
 ## All rules live in BattleControllerScript; this script only presents state and forwards player input.
 
@@ -1999,6 +2000,12 @@ func _timeline_portrait(u: BattleUnitScript) -> Texture2D:
         var portrait: Texture2D = PortraitResolverScript.load_character_texture(u.portrait_id, u.character_id)
         if portrait != null:
             return portrait
+    # Only named enemy commanders with an explicit character-specific portrait
+    # use painted art; ordinary enemies retain the compact archetype atlas.
+    if u.team == "enemy" and u.is_commander:
+        var boss_portrait: Texture2D = BossPortraitResolverScript.load_commander_portrait(u.character_id, u.portrait_id)
+        if boss_portrait != null:
+            return boss_portrait
     var archetype: String
     if u.team == "enemy":
         archetype = Art.character_for_enemy(u.character_id, u.display_name)

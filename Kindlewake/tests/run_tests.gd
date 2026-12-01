@@ -6,6 +6,7 @@ const BattleMapScript = preload("res://scripts/battle/battle_map.gd")
 const BattleControllerScript = preload("res://scripts/battle/battle_controller.gd")
 const BattleVfxStyleScript = preload("res://scripts/ui/battle_vfx_style.gd")
 const BattlefieldSurfaceStyleScript = preload("res://scripts/ui/battlefield_surface_style.gd")
+const BossPortraitResolverScript = preload("res://scripts/ui/boss_portrait_resolver.gd")
 const BattlefieldGeneratorScript = preload("res://scripts/battle/battlefield_generator.gd")
 
 const RuneSystem = preload("res://scripts/core/rune_system.gd")
@@ -202,8 +203,8 @@ func _test_art_assets() -> void:
     var location_source := FileAccess.get_file_as_string("res://scripts/ui/location_scene.gd")
     check(location_source.contains("Art.draw_kindlewake_lead"), "town and interior exploration render the custom protagonist sprite")
     check(location_source.contains("GameState.creation_profile"), "exploration sprite uses the saved protagonist presentation")
-    var battle_source := FileAccess.get_file_as_string("res://scripts/ui/battle_scene.gd")
-    check(battle_source.contains("anim if anim in"), "battle protagonist forwards combat animation states to the custom sprite")
+    var boss_battle_source := FileAccess.get_file_as_string("res://scripts/ui/battle_scene.gd")
+    check(boss_battle_source.contains("anim if anim in"), "battle protagonist forwards combat animation states to the custom sprite")
     var roster_texture: Texture2D = load("res://assets/art/units/character_roster_atlas.svg") as Texture2D
     check(roster_texture != null, "full named-character roster atlas imports")
     if roster_texture != null:
@@ -236,6 +237,35 @@ func _test_art_assets() -> void:
     check(ArtScript.character_for_enemy("rootbound_warden") == "treant", "rootbound boss receives a unique monster design")
     check(ArtScript.character_for_enemy("bell_keeper") == "wraith", "bell keeper receives a unique spectral design")
     check(ArtScript.character_for_enemy("hollow_hart") == "direwolf", "Hollow Hart receives a unique beast design")
+
+    print("[boss portrait identity]")
+    var boss_portrait_cases := [
+        {"id": "boss_hollow_hart", "portrait": "boss_hollow_hart", "size": Vector2(384, 384)},
+        {"id": "boss_drowned_crown", "portrait": "boss_drowned_crown", "size": Vector2(384, 384)},
+        {"id": "boss_ash_regent", "portrait": "boss_ash_regent", "size": Vector2(384, 384)},
+        {"id": "boss_pale_matriarch", "portrait": "boss_pale_matriarch", "size": Vector2(384, 384)},
+        {"id": "boss_briar_sovereign", "portrait": "boss_briar_sovereign", "size": Vector2(384, 384)},
+        {"id": "boss_star_eater", "portrait": "boss_star_eater", "size": Vector2(384, 384)},
+        {"id": "boss_last_cantor", "portrait": "boss_last_cantor", "size": Vector2(384, 384)},
+        {"id": "ash_bailiff", "portrait": "ash_bailiff", "size": Vector2(384, 384)},
+        {"id": "hask_convoy_champion", "portrait": "hask_gravelteeth", "size": Vector2(240, 300)}
+    ]
+    for boss_case in boss_portrait_cases:
+        var boss_id := str(boss_case["id"])
+        var boss_portrait_id := str(boss_case["portrait"])
+        var boss_def: Dictionary = gd.characters.get(boss_id, {})
+        check(not boss_def.is_empty(), "boss character data exists: " + boss_id)
+        check(str(boss_def.get("portrait_id", "")) == boss_portrait_id, "boss portrait mapping is explicit: " + boss_id)
+        var boss_texture: Texture2D = BossPortraitResolverScript.load_commander_portrait(boss_id, boss_portrait_id)
+        check(boss_texture != null, "commander portrait resolver loads dedicated art: " + boss_id)
+        if boss_texture != null:
+            check(boss_texture.get_size() == boss_case["size"], "commander portrait uses its approved source canvas: " + boss_id)
+    check(BossPortraitResolverScript.expected_portrait_id("roadreaver").is_empty(), "ordinary enemy IDs are not in the named boss portrait allowlist")
+    check(BossPortraitResolverScript.load_commander_portrait("roadreaver", "roadreaver") == null, "ordinary enemy portrait IDs are not promoted to commander art")
+    check(BossPortraitResolverScript.load_commander_portrait("boss_hollow_hart", "iron_veteran") == null, "a boss cannot fall back to another character's shared portrait")
+    var commander_battle_source := FileAccess.get_file_as_string("res://scripts/ui/battle_scene.gd")
+    check(commander_battle_source.contains("if u.team == \"enemy\" and u.is_commander"), "only enemy commanders request painted timeline portraits")
+    check(commander_battle_source.contains("BossPortraitResolverScript.load_commander_portrait"), "battle timeline uses the tested boss portrait resolver")
 
     for kind in ["soldier", "orc"]:
         for anim in ["idle", "walk", "attack", "hurt", "death"]:
@@ -1277,10 +1307,10 @@ func _test_battlefield_surface_style() -> void:
     var atlas_source: String = FileAccess.get_file_as_string(BattlefieldSurfaceStyleScript.ATLAS_PATH)
     check(atlas_source.contains("id=\"grass_v1\"") and atlas_source.contains("id=\"cliff_v2\""), "surface atlas includes the first and final terrain variants")
     check(not atlas_source.contains("href=") and not atlas_source.contains("<image"), "surface atlas has no external or embedded raster resources")
-    var battle_source: String = FileAccess.get_file_as_string("res://scripts/ui/battle_scene.gd")
-    check(battle_source.contains("battlefield_surface_style.draw_tile(self, tid, top, cell)"), "battle scene draws the cached surface atlas for each supported tile")
-    check(battle_source.contains("if not has_surface_detail:"), "battle scene keeps primitive fallback details when the atlas is unavailable")
-    check(battle_source.contains('tid == "water"') and battle_source.contains('m.terrain_defs.get("ford", {})'), "legacy traversable water receives ford coloring without changing movement rules")
+    var boss_battle_source: String = FileAccess.get_file_as_string("res://scripts/ui/battle_scene.gd")
+    check(boss_battle_source.contains("battlefield_surface_style.draw_tile(self, tid, top, cell)"), "battle scene draws the cached surface atlas for each supported tile")
+    check(boss_battle_source.contains("if not has_surface_detail:"), "battle scene keeps primitive fallback details when the atlas is unavailable")
+    check(boss_battle_source.contains('tid == "water"') and boss_battle_source.contains('m.terrain_defs.get("ford", {})'), "legacy traversable water receives ford coloring without changing movement rules")
 
 
 func _test_turn_queue() -> void:

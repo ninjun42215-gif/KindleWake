@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+<title>Kharzug the Ash Regent — original KindleWake boss portrait</title>
+<desc>Original project-authored square bust illustration for the KindleWake commander timeline. No external images, fonts, filters or linked resources.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7b4d42"/><stop offset="1" stop-color="#1a1719"/></linearGradient>
+ <radialGradient id="aura" cx=".5" cy=".42" r=".62"><stop stop-color="#e7a063" stop-opacity=".48"/><stop offset="1" stop-color="#e7a063" stop-opacity="0"/></radialGradient>
+ <linearGradient id="skin" x1=".15" y1="0" x2=".8" y2="1"><stop stop-color="#a66e50"/><stop offset=".58" stop-color="#a66e50"/><stop offset="1" stop-color="#211b1d"/></linearGradient>
+ <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3b3030"/><stop offset="1" stop-color="#211b1d"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0dfb5"/><stop offset=".35" stop-color="#a88a60"/><stop offset=".72" stop-color="#705d47"/><stop offset="1" stop-color="#a88a60"/></linearGradient>
+ <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4e3b8"/><stop offset=".55" stop-color="#ed9b50"/><stop offset="1" stop-color="#211b1d"/></linearGradient>
+</defs>
+<rect width="384" height="384" fill="url(#bg)"/>
+<circle cx="192" cy="166" r="160" fill="url(#aura)"/>
+<path d="M30 384V276Q55 225 95 207M354 384V276Q329 225 289 207" fill="none" stroke="#a88a60" stroke-width="2" opacity=".22"/>
+<path d="M54 384Q62 286 124 265H260Q322 286 330 384Z" fill="url(#cloth)" stroke="#a88a60" stroke-width="3"/>
+
+<path d="M35 384Q38 289 91 267L130 246H254L293 267Q346 289 349 384Z" fill="#292527" stroke="#8f674d" stroke-width="5"/>
+<path d="M63 299L118 267L149 296L124 384H42ZM321 299L266 267L235 296L260 384H342Z" fill="#493536" stroke="#b08a5b" stroke-width="4"/>
+<path d="M127 120Q103 93 96 56Q125 65 150 100M257 100Q282 65 288 56Q281 93 257 120" fill="none" stroke="#6f5140" stroke-width="15" stroke-linecap="round"/>
+<path d="M119 128Q192 78 265 128L255 238Q239 287 192 293Q145 287 129 238Z" fill="url(#skin)" stroke="#342a29" stroke-width="6"/>
+<path d="M117 143Q143 91 192 95Q241 91 267 143L245 162Q192 140 139 162Z" fill="#29272a" stroke="#b17c4f" stroke-width="5"/>
+<path d="M145 177Q165 158 180 176M204 176Q219 158 239 177" fill="none" stroke="#2b1f20" stroke-width="10" stroke-linecap="round"/>
+<ellipse cx="164" cy="184" rx="8" ry="7" fill="#f5a34b"/><ellipse cx="220" cy="184" rx="8" ry="7" fill="#f5a34b"/>
+<path d="M192 184L177 219L192 227L207 219Z" fill="#694538" stroke="#302727" stroke-width="3"/>
+<path d="M153 244Q192 260 231 244L221 278Q192 300 163 278Z" fill="#3a2827" stroke="#9c6747" stroke-width="4"/>
+<path d="M155 245Q145 267 151 292L165 302L175 266ZM229 245Q239 267 233 292L219 302L209 266Z" fill="#e5d0a4" stroke="#6c4c3d" stroke-width="4"/>
+<path d="M150 115L162 88L176 111L192 77L208 111L222 88L234 115" fill="none" stroke="#b28b5b" stroke-width="8"/>
+<path d="M112 316L147 292L160 326L143 384H95ZM272 316L237 292L224 326L241 384H289Z" fill="#25272a" stroke="#d08b4b" stroke-width="3"/>
+<path d="M192 292L180 335L192 363L204 335Z" fill="#bd8b56" stroke="#4a302a" stroke-width="3"/>
+<path d="M175 309L192 321L209 309M181 342L192 350L203 342" fill="none" stroke="#f0b66b" stroke-width="4"/>
+<g fill="none" stroke="#ef9950" stroke-width="3" opacity=".9"><path d="M139 193L151 208L144 226M245 193L233 208L240 226M192 226L184 240L192 249L200 240"/></g>
+
+<rect x="9" y="9" width="366" height="366" rx="17" fill="none" stroke="url(#metal)" stroke-width="4"/>
+<rect x="17" y="17" width="350" height="350" rx="12" fill="none" stroke="#f1dfba" stroke-width="1" opacity=".32"/>
+<path d="M153 24H178L192 39L206 24H231M153 360H178L192 345L206 360H231" fill="none" stroke="#a88a60" stroke-width="2" opacity=".78"/>
+<path d="M192 17L198 28L192 39L186 28Z M192 345L198 356L192 367L186 356Z" fill="#ed9b50" stroke="#a88a60" stroke-width="1"/>
+</svg>

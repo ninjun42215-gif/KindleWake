@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+<title>The Pale Matriarch — original KindleWake boss portrait</title>
+<desc>Original project-authored square bust illustration for the KindleWake commander timeline. No external images, fonts, filters or linked resources.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#695b70"/><stop offset="1" stop-color="#181923"/></linearGradient>
+ <radialGradient id="aura" cx=".5" cy=".42" r=".62"><stop stop-color="#d3bfd0" stop-opacity=".48"/><stop offset="1" stop-color="#d3bfd0" stop-opacity="0"/></radialGradient>
+ <linearGradient id="skin" x1=".15" y1="0" x2=".8" y2="1"><stop stop-color="#d0b8ac"/><stop offset=".58" stop-color="#d0b8ac"/><stop offset="1" stop-color="#24202b"/></linearGradient>
+ <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4c3949"/><stop offset="1" stop-color="#24202b"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0dfb5"/><stop offset=".35" stop-color="#c6b99c"/><stop offset=".72" stop-color="#705d47"/><stop offset="1" stop-color="#c6b99c"/></linearGradient>
+ <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4e3b8"/><stop offset=".55" stop-color="#b3a6ba"/><stop offset="1" stop-color="#24202b"/></linearGradient>
+</defs>
+<rect width="384" height="384" fill="url(#bg)"/>
+<circle cx="192" cy="166" r="160" fill="url(#aura)"/>
+<path d="M30 384V276Q55 225 95 207M354 384V276Q329 225 289 207" fill="none" stroke="#c6b99c" stroke-width="2" opacity=".22"/>
+<path d="M54 384Q62 286 124 265H260Q322 286 330 384Z" fill="url(#cloth)" stroke="#c6b99c" stroke-width="3"/>
+
+<path d="M76 384Q80 276 132 252L161 234H223L252 252Q304 276 308 384Z" fill="#3a2b3b" stroke="#b8a78e" stroke-width="4"/>
+<path d="M109 274Q192 311 275 274L291 384H93Z" fill="#594052" stroke="#9c8a78" stroke-width="3"/>
+<path d="M130 98Q117 50 192 35Q267 50 254 98L291 258Q252 291 192 294Q132 291 93 258Z" fill="#7b6576" stroke="#c4b8a5" stroke-width="4"/>
+<path d="M150 119Q135 89 192 79Q249 89 234 119L225 226Q213 256 192 260Q171 256 159 226Z" fill="url(#skin)" stroke="#8c7a78" stroke-width="3"/>
+<path d="M143 123Q153 80 192 82Q231 80 241 123L227 141Q192 116 157 141Z" fill="#e1d6ca"/>
+<path d="M157 162Q172 151 182 161M202 161Q212 151 227 162" fill="none" stroke="#665365" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="171" cy="171" rx="4" ry="5" fill="#c9d2d0"/><ellipse cx="213" cy="171" rx="4" ry="5" fill="#c9d2d0"/>
+<path d="M192 174L184 199L194 203" fill="none" stroke="#947e78" stroke-width="3"/>
+<path d="M172 222Q192 232 212 222" fill="none" stroke="#8e6f75" stroke-width="3"/>
+<path d="M143 109L128 64L159 78L174 42L192 72L210 42L225 78L256 64L241 109" fill="none" stroke="#d7c9aa" stroke-width="7" stroke-linejoin="round"/>
+<g fill="#eee0c0" stroke="#9b8a77" stroke-width="2"><circle cx="128" cy="64" r="7"/><circle cx="174" cy="42" r="7"/><circle cx="210" cy="42" r="7"/><circle cx="256" cy="64" r="7"/></g>
+<path d="M151 255Q192 276 233 255L250 312L192 350L134 312Z" fill="#352b3b" stroke="#b7a88f" stroke-width="3"/>
+<path d="M192 280L211 310L192 340L173 310Z" fill="#d7c9aa" stroke="#6b5b68" stroke-width="3"/>
+<path d="M192 288L192 330M181 310H203" stroke="#7a6675" stroke-width="3"/>
+<path d="M280 206L296 232L285 264L274 238Z" fill="#d8ccb2" stroke="#8b7c70" stroke-width="3"/>
+<path d="M296 232L314 260L296 285" fill="none" stroke="#d8ccb2" stroke-width="5"/>
+<g fill="none" stroke="#c8b9a8" stroke-width="2" opacity=".7"><path d="M109 137Q93 221 120 268M275 137Q291 221 264 268M145 293L128 363M239 293L256 363"/></g>
+
+<rect x="9" y="9" width="366" height="366" rx="17" fill="none" stroke="url(#metal)" stroke-width="4"/>
+<rect x="17" y="17" width="350" height="350" rx="12" fill="none" stroke="#f1dfba" stroke-width="1" opacity=".32"/>
+<path d="M153 24H178L192 39L206 24H231M153 360H178L192 345L206 360H231" fill="none" stroke="#c6b99c" stroke-width="2" opacity=".78"/>
+<path d="M192 17L198 28L192 39L186 28Z M192 345L198 356L192 367L186 356Z" fill="#b3a6ba" stroke="#c6b99c" stroke-width="1"/>
+</svg>

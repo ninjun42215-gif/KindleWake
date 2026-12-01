@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+<title>The Last Cantor — original KindleWake boss portrait</title>
+<desc>Original project-authored square bust illustration for the KindleWake commander timeline. No external images, fonts, filters or linked resources.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#687181"/><stop offset="1" stop-color="#171c27"/></linearGradient>
+ <radialGradient id="aura" cx=".5" cy=".42" r=".62"><stop stop-color="#d4c29c" stop-opacity=".48"/><stop offset="1" stop-color="#d4c29c" stop-opacity="0"/></radialGradient>
+ <linearGradient id="skin" x1=".15" y1="0" x2=".8" y2="1"><stop stop-color="#c79a7b"/><stop offset=".58" stop-color="#c79a7b"/><stop offset="1" stop-color="#1b202c"/></linearGradient>
+ <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#303a4a"/><stop offset="1" stop-color="#1b202c"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0dfb5"/><stop offset=".35" stop-color="#b9a57e"/><stop offset=".72" stop-color="#705d47"/><stop offset="1" stop-color="#b9a57e"/></linearGradient>
+ <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4e3b8"/><stop offset=".55" stop-color="#9faec2"/><stop offset="1" stop-color="#1b202c"/></linearGradient>
+</defs>
+<rect width="384" height="384" fill="url(#bg)"/>
+<circle cx="192" cy="166" r="160" fill="url(#aura)"/>
+<path d="M30 384V276Q55 225 95 207M354 384V276Q329 225 289 207" fill="none" stroke="#b9a57e" stroke-width="2" opacity=".22"/>
+<path d="M54 384Q62 286 124 265H260Q322 286 330 384Z" fill="url(#cloth)" stroke="#b9a57e" stroke-width="3"/>
+
+<g fill="none" stroke="#d0c19a" opacity=".3" stroke-width="2"><path d="M38 91H346M38 111H346M38 131H346M38 151H346"/><path d="M72 76V166M110 76V166M274 76V166M312 76V166"/></g>
+<path d="M50 384Q57 286 116 265L151 248H233L268 265Q327 286 334 384Z" fill="#293444" stroke="#b5a47e" stroke-width="4"/>
+<path d="M103 288L154 261L175 302L150 384H78ZM281 288L230 261L209 302L234 384H306Z" fill="#4a5261" stroke="#b5a47e" stroke-width="3"/>
+<path d="M161 125Q143 80 192 64Q241 80 223 125L228 225Q215 263 192 270Q169 263 156 225Z" fill="url(#skin)" stroke="#574b4b" stroke-width="4"/>
+<path d="M153 147Q132 105 156 76Q175 52 192 55Q209 52 228 76Q252 105 231 147L218 122Q213 85 192 82Q171 85 166 122Z" fill="#c4c9c3" stroke="#626c77" stroke-width="4"/>
+<path d="M157 90Q192 70 227 90L221 111Q192 94 163 111Z" fill="#e1e1d4"/>
+<path d="M164 161Q176 151 185 160M199 160Q208 151 220 161" fill="none" stroke="#343744" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="176" cy="169" rx="4" ry="5" fill="#303743"/><ellipse cx="208" cy="169" rx="4" ry="5" fill="#303743"/>
+<path d="M192 174L184 197L194 201" fill="none" stroke="#936f62" stroke-width="3"/>
+<path d="M164 211Q192 220 220 211L216 238Q192 251 168 238Z" fill="#263141" stroke="#c2b38d" stroke-width="3"/>
+<path d="M165 218L192 230L219 218" fill="none" stroke="#d4c49d" stroke-width="3"/>
+<path d="M154 253L192 279L230 253L245 311L192 346L139 311Z" fill="#283241" stroke="#9ba8b5" stroke-width="3"/>
+<path d="M192 275L208 302L192 328L176 302Z" fill="#c5b48a" stroke="#555d6c" stroke-width="2"/>
+<path d="M192 281L192 320M181 301H203" stroke="#555d6c" stroke-width="3"/>
+<path d="M118 300Q135 279 150 288M266 300Q249 279 234 288" fill="none" stroke="#c3b28e" stroke-width="4"/>
+<path d="M124 342L152 326M260 342L232 326" stroke="#8c9aaa" stroke-width="3"/>
+
+<rect x="9" y="9" width="366" height="366" rx="17" fill="none" stroke="url(#metal)" stroke-width="4"/>
+<rect x="17" y="17" width="350" height="350" rx="12" fill="none" stroke="#f1dfba" stroke-width="1" opacity=".32"/>
+<path d="M153 24H178L192 39L206 24H231M153 360H178L192 345L206 360H231" fill="none" stroke="#b9a57e" stroke-width="2" opacity=".78"/>
+<path d="M192 17L198 28L192 39L186 28Z M192 345L198 356L192 367L186 356Z" fill="#9faec2" stroke="#b9a57e" stroke-width="1"/>
+</svg>
