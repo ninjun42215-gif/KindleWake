@@ -266,6 +266,11 @@ func _test_art_assets() -> void:
     var commander_battle_source := FileAccess.get_file_as_string("res://scripts/ui/battle_scene.gd")
     check(commander_battle_source.contains("if u.team == \"enemy\" and u.is_commander"), "only enemy commanders request painted timeline portraits")
     check(commander_battle_source.contains("BossPortraitResolverScript.load_commander_portrait"), "battle timeline uses the tested boss portrait resolver")
+    check(commander_battle_source.contains("func _make_commander_identity_card() -> Dictionary:"), "boss briefing and result share one identity-card builder")
+    check(commander_battle_source.contains("_update_commander_identity_card(prep_commander_card, prep_commander_portrait, prep_commander_name, prep_commander_caption)"), "pre-battle briefing shows the allowlisted boss identity")
+    check(commander_battle_source.contains("_update_commander_identity_card(result_commander_card, result_commander_portrait, result_commander_name, result_commander_caption)"), "battle result retains the same boss identity")
+    check(commander_battle_source.contains("portrait_view.custom_minimum_size = Vector2(72, 72)"), "boss identity cards use a compact phone-friendly portrait size")
+    check(commander_battle_source.contains("BossPortraitResolverScript.load_commander_portrait(unit.character_id, unit.portrait_id)"), "briefing and result reject generic or mismatched commander portraits")
 
     for kind in ["soldier", "orc"]:
         for anim in ["idle", "walk", "attack", "hurt", "death"]:
