@@ -75,3 +75,7 @@ No new CI result is claimed yet. Exact-head Project Health, Workflow YAML Lint, 
 - This change is stacked on PR #168; review/merge order must preserve the parent dependency.
 - The campaign payload validator remains unchanged. This increment provides defensive normalization at CharacterSheet restoration rather than changing campaign acceptance policy.
 - Physical Android device QA remains outstanding.
+
+## CI routing note
+
+The child PR is temporarily targeted at `main` to trigger the repository's default `pull_request` workflows, which are configured for PRs targeting `main`. After exact-head checks complete, restore the intended stacked base `fix/character-sheet-appearance-save-guard-2026-11-20` before leaving the PR open. Do not merge this child independently of PR #168.
