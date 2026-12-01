@@ -93,6 +93,14 @@ var prep_scroll: ScrollContainer
 var prep_panel: PanelContainer          # shown before every battle: briefing, Party / Gear / Shop, Begin
 var prep_title: Label
 var prep_text: Label
+var prep_commander_card: PanelContainer
+var prep_commander_portrait: TextureRect
+var prep_commander_name: Label
+var prep_commander_caption: Label
+var result_commander_card: PanelContainer
+var result_commander_portrait: TextureRect
+var result_commander_name: Label
+var result_commander_caption: Label
 var prep_active: bool = false
 var party_screen: PartyScreenScript
 var btn_flee: Button                     # pre-battle: leave without fighting (only when we came from the world)
@@ -151,6 +159,7 @@ func _show_prep() -> void:
     prep_title.text = str(battle_def.get("title", "Battle"))
     var lines: Array[String] = [str(battle_def.get("briefing", "")), "", "Gold: %d" % GameState.party.gold]
     prep_text.text = "\n".join(PackedStringArray(lines))
+    _update_commander_identity_card(prep_commander_card, prep_commander_portrait, prep_commander_name, prep_commander_caption)
     btn_flee.visible = GameState.from_world and str(battle_def.get("id", "")) != "east_gallery_escape"
     prep_panel.visible = true
     _refresh_ui()
@@ -583,6 +592,7 @@ func _show_result() -> void:
     var won: bool = controller.result == "victory"
     var game_over: bool = not won and _all_company_members_fallen()
     result_title.text = "VICTORY" if won else ("GAME OVER" if game_over else "DEFEAT")
+    _update_commander_identity_card(result_commander_card, result_commander_portrait, result_commander_name, result_commander_caption)
     result_text.text = str(battle_def.get("victory_text", "The roadwolves are broken. The road to Eldrimar is open.")) if won else str(battle_def.get("defeat_text", "The Dunmarrow company has fallen."))
     if game_over:
         if str(battle_def.get("return_scene", "")) != "":
@@ -1595,6 +1605,83 @@ func _apply_responsive_hud() -> void:
         prep_text.custom_minimum_size = Vector2(clampf(vw * 0.76, 260.0, 640.0), 0.0)
 
 
+## Builds a compact, non-interactive identity card shared by the battle briefing and result.
+## The card is hidden unless the current encounter resolves an explicitly approved boss portrait.
+func _make_commander_identity_card() -> Dictionary:
+    var card := PanelContainer.new()
+    card.visible = false
+    card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    var panel_style := StyleBoxFlat.new()
+    panel_style.bg_color = Color("#111b20")
+    panel_style.border_color = Color("#9f875c")
+    panel_style.set_border_width_all(1)
+    panel_style.set_corner_radius_all(6)
+    panel_style.content_margin_left = 10.0
+    panel_style.content_margin_top = 8.0
+    panel_style.content_margin_right = 14.0
+    panel_style.content_margin_bottom = 8.0
+    card.add_theme_stylebox_override("panel", panel_style)
+
+    var row := HBoxContainer.new()
+    row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    row.add_theme_constant_override("separation", 12)
+    var portrait_view := TextureRect.new()
+    portrait_view.custom_minimum_size = Vector2(72, 72)
+    portrait_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    portrait_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    portrait_view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    portrait_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    row.add_child(portrait_view)
+
+    var details := VBoxContainer.new()
+    details.alignment = BoxContainer.ALIGNMENT_CENTER
+    details.add_theme_constant_override("separation", 3)
+    details.custom_minimum_size = Vector2(300, 0)
+    details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var kicker := Label.new()
+    kicker.text = "OPPOSING COMMANDER"
+    kicker.add_theme_font_size_override("font_size", 11)
+    kicker.add_theme_color_override("font_color", Color("#c8ab75"))
+    kicker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var name_label := Label.new()
+    name_label.add_theme_font_size_override("font_size", 20)
+    name_label.add_theme_color_override("font_color", Color("#f0e7d3"))
+    name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var caption_label := Label.new()
+    caption_label.text = "Named adversary"
+    caption_label.add_theme_font_size_override("font_size", 12)
+    caption_label.add_theme_color_override("font_color", Color("#9aa8a5"))
+    caption_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    details.add_child(kicker)
+    details.add_child(name_label)
+    details.add_child(caption_label)
+    row.add_child(details)
+    card.add_child(row)
+    return {"card": card, "portrait": portrait_view, "name": name_label, "caption": caption_label}
+
+
+## Use the same allowlisted portrait as the turn timeline. Ordinary enemies and unknown commanders
+## leave the card hidden rather than borrowing a generic hero portrait.
+func _update_commander_identity_card(card: PanelContainer, portrait_view: TextureRect, name_label: Label, caption_label: Label) -> void:
+    card.visible = false
+    portrait_view.texture = null
+    name_label.text = ""
+    caption_label.text = "Named adversary"
+    for unit_object in controller.units:
+        var unit: BattleUnitScript = unit_object
+        if unit.team != "enemy" or not unit.is_commander:
+            continue
+        var texture: Texture2D = BossPortraitResolverScript.load_commander_portrait(unit.character_id, unit.portrait_id)
+        if texture == null:
+            continue
+        portrait_view.texture = texture
+        name_label.text = unit.display_name
+        card.visible = true
+        return
+
+
 func _build_ui() -> void:
     var layer := CanvasLayer.new()
     add_child(layer)
@@ -1728,6 +1815,11 @@ func _build_ui() -> void:
     result_title = Label.new()
     result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     result_title.add_theme_font_size_override("font_size", 44)
+    var result_identity: Dictionary = _make_commander_identity_card()
+    result_commander_card = result_identity["card"] as PanelContainer
+    result_commander_portrait = result_identity["portrait"] as TextureRect
+    result_commander_name = result_identity["name"] as Label
+    result_commander_caption = result_identity["caption"] as Label
     result_scroll = ScrollContainer.new()
     result_scroll.custom_minimum_size = Vector2(660, 190)
     result_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1747,6 +1839,7 @@ func _build_ui() -> void:
     rgrid.add_child(result_company_button)
     rgrid.add_child(result_continue_button)
     rbox.add_child(result_title)
+    rbox.add_child(result_commander_card)
     rbox.add_child(result_scroll)
     rbox.add_child(rgrid)
     result_panel.add_child(rbox)
@@ -1766,6 +1859,11 @@ func _build_ui() -> void:
     prep_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     prep_title.custom_minimum_size = Vector2(640, 0)
     prep_title.add_theme_font_size_override("font_size", 36)
+    var prep_identity: Dictionary = _make_commander_identity_card()
+    prep_commander_card = prep_identity["card"] as PanelContainer
+    prep_commander_portrait = prep_identity["portrait"] as TextureRect
+    prep_commander_name = prep_identity["name"] as Label
+    prep_commander_caption = prep_identity["caption"] as Label
     prep_scroll = ScrollContainer.new()
     prep_scroll.custom_minimum_size = Vector2(660, 170)
     prep_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1784,6 +1882,7 @@ func _build_ui() -> void:
     btn_flee = _make_button("Back to the World", _on_world_pressed, Vector2(320, 80), 22)
     prow.add_child(btn_flee)
     pbox.add_child(prep_title)
+    pbox.add_child(prep_commander_card)
     pbox.add_child(prep_scroll)
     pbox.add_child(prow)
     prep_panel.add_child(pbox)
