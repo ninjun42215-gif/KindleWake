@@ -32,6 +32,7 @@ Hask Gravelteeth retains the existing `hask_gravelteeth.svg` portrait because th
 - Format: UTF-8 SVG using paths, circles, ellipses, lines, polygons and linear/radial gradients.
 - Runtime: loaded through the existing `PortraitResolver`; no new plugin or autoload.
 - Timeline display: 58 × 58 logical pixels, aspect-preserving.
+- Commander identity is gated by the pure `scripts/ui/boss_portrait_resolver.gd` helper. It accepts exact character-ID matches and the documented Hask alias only; it rejects unrelated shared portrait IDs.
 - Raw RGBA8 planning estimate: 384 × 384 × 4 = **589,824 bytes (576 KiB) per portrait**; all eight resident would be about **4.5 MiB** before mipmaps, driver overhead or SVG-import cache effects. This is an estimate, not measured VRAM.
 - Portraits are static. No animation, shader, per-frame allocation or audio dependency is added.
 
