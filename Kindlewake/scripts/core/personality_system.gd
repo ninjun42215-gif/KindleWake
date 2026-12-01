@@ -9,6 +9,79 @@ const MAX_MEMORIES := 40
 const MAX_EVIDENCE := 1000
 const STRESS_MAX := 100
 
+
+## Normalize persisted personality values before CharacterSheet uses integer counters.
+## Finite fractional legacy values retain the old int()-truncation behavior; non-finite values
+## fall back safely, and counters remain within the limits enforced by the live progression rules.
+static func _bounded_saved_integer(value: Variant, minimum: int, maximum: int, fallback: int) -> int:
+    match typeof(value):
+        TYPE_INT:
+            return clampi(int(value), minimum, maximum)
+        TYPE_FLOAT:
+            var numeric: float = float(value)
+            if not is_finite(numeric):
+                return fallback
+            return int(clampf(numeric, float(minimum), float(maximum)))
+        _:
+            return fallback
+
+
+static func _normalize_seen_evidence(value: Variant) -> Array:
+    var normalized: Array = []
+    if typeof(value) != TYPE_ARRAY:
+        return normalized
+    var seen: Dictionary = {}
+    for entry in value:
+        if typeof(entry) != TYPE_STRING:
+            continue
+        var evidence_id := str(entry)
+        if evidence_id.is_empty() or seen.has(evidence_id):
+            continue
+        seen[evidence_id] = true
+        normalized.append(evidence_id)
+    while normalized.size() > 128:
+        normalized.pop_front()
+    return normalized
+
+
+static func normalize_behavior(raw_behavior: Variant) -> Dictionary:
+    var normalized: Dictionary = {}
+    if typeof(raw_behavior) != TYPE_DICTIONARY:
+        return normalized
+    var source: Dictionary = raw_behavior
+    for raw_key in source.keys():
+        var key := str(raw_key)
+        if key.is_empty():
+            continue
+        if key == "seen_evidence":
+            normalized[key] = _normalize_seen_evidence(source[raw_key])
+            continue
+        var counter := _bounded_saved_integer(source[raw_key], 0, MAX_EVIDENCE, -1)
+        if counter >= 0:
+            normalized[key] = counter
+    return normalized
+
+
+static func normalize_state(raw_state: Dictionary) -> Dictionary:
+    # Keep unknown fields so additive future personality metadata is not discarded.
+    var normalized: Dictionary = raw_state.duplicate(true)
+    normalized["stress"] = _bounded_saved_integer(raw_state.get("stress", 0), 0, STRESS_MAX, 0)
+
+    var memories: Array = []
+    var raw_memories: Variant = raw_state.get("memories", [])
+    if typeof(raw_memories) == TYPE_ARRAY:
+        for entry in raw_memories:
+            if typeof(entry) == TYPE_DICTIONARY:
+                memories.append(entry.duplicate(true))
+    while memories.size() > MAX_MEMORIES:
+        memories.pop_front()
+    normalized["memories"] = memories
+
+    normalized["behavior"] = normalize_behavior(raw_state.get("behavior", {}))
+    var raw_ambition: Variant = raw_state.get("ambition", {})
+    normalized["ambition"] = raw_ambition.duplicate(true) if typeof(raw_ambition) == TYPE_DICTIONARY else {}
+    return normalized
+
 static func stress_band(value: int) -> String:
     var stress := clampi(value, 0, STRESS_MAX)
     if stress < 20:
