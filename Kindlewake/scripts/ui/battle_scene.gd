@@ -1999,6 +1999,16 @@ func _timeline_portrait(u: BattleUnitScript) -> Texture2D:
         var portrait: Texture2D = PortraitResolverScript.load_character_texture(u.portrait_id, u.character_id)
         if portrait != null:
             return portrait
+    # Named enemy commanders use their dedicated portrait only when the data
+    # explicitly matches the character identity. Hask retains his established
+    # Gravelteeth portrait through the one intentional character-ID alias.
+    var boss_portrait_id := u.character_id
+    if u.character_id == "hask_convoy_champion":
+        boss_portrait_id = "hask_gravelteeth"
+    if u.team == "enemy" and u.is_commander and u.portrait_id == boss_portrait_id:
+        var boss_portrait: Texture2D = PortraitResolverScript.load_character_texture(u.portrait_id, u.character_id)
+        if boss_portrait != null:
+            return boss_portrait
     var archetype: String
     if u.team == "enemy":
         archetype = Art.character_for_enemy(u.character_id, u.display_name)

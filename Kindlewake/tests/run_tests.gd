@@ -6,6 +6,8 @@ const BattleMapScript = preload("res://scripts/battle/battle_map.gd")
 const BattleControllerScript = preload("res://scripts/battle/battle_controller.gd")
 const BattleVfxStyleScript = preload("res://scripts/ui/battle_vfx_style.gd")
 const BattlefieldSurfaceStyleScript = preload("res://scripts/ui/battlefield_surface_style.gd")
+const PortraitResolverScript = preload("res://scripts/ui/portrait_resolver.gd")
+const BattleSceneScript = preload("res://scripts/ui/battle_scene.gd")
 const BattlefieldGeneratorScript = preload("res://scripts/battle/battlefield_generator.gd")
 
 const RuneSystem = preload("res://scripts/core/rune_system.gd")
@@ -236,6 +238,47 @@ func _test_art_assets() -> void:
     check(ArtScript.character_for_enemy("rootbound_warden") == "treant", "rootbound boss receives a unique monster design")
     check(ArtScript.character_for_enemy("bell_keeper") == "wraith", "bell keeper receives a unique spectral design")
     check(ArtScript.character_for_enemy("hollow_hart") == "direwolf", "Hollow Hart receives a unique beast design")
+
+    print("[boss portrait identity]")
+    var boss_portrait_cases := [
+        {"id": "boss_hollow_hart", "portrait": "boss_hollow_hart", "size": Vector2(384, 384)},
+        {"id": "boss_drowned_crown", "portrait": "boss_drowned_crown", "size": Vector2(384, 384)},
+        {"id": "boss_ash_regent", "portrait": "boss_ash_regent", "size": Vector2(384, 384)},
+        {"id": "boss_pale_matriarch", "portrait": "boss_pale_matriarch", "size": Vector2(384, 384)},
+        {"id": "boss_briar_sovereign", "portrait": "boss_briar_sovereign", "size": Vector2(384, 384)},
+        {"id": "boss_star_eater", "portrait": "boss_star_eater", "size": Vector2(384, 384)},
+        {"id": "boss_last_cantor", "portrait": "boss_last_cantor", "size": Vector2(384, 384)},
+        {"id": "ash_bailiff", "portrait": "ash_bailiff", "size": Vector2(384, 384)},
+        {"id": "hask_convoy_champion", "portrait": "hask_gravelteeth", "size": Vector2(240, 300)}
+    ]
+    var boss_timeline := BattleSceneScript.new()
+    for boss_case in boss_portrait_cases:
+        var boss_id := str(boss_case["id"])
+        var boss_portrait_id := str(boss_case["portrait"])
+        var boss_def: Dictionary = gd.characters.get(boss_id, {})
+        check(not boss_def.is_empty(), "boss character data exists: " + boss_id)
+        check(str(boss_def.get("portrait_id", "")) == boss_portrait_id, "boss portrait mapping is explicit: " + boss_id)
+        var boss_unit: BattleUnitScript = BattleUnitScript.new()
+        boss_unit.team = "enemy"
+        boss_unit.character_id = boss_id
+        boss_unit.display_name = str(boss_def.get("name", boss_id))
+        boss_unit.class_id = str(boss_def.get("class_id", ""))
+        boss_unit.portrait_id = boss_portrait_id
+        boss_unit.is_commander = true
+        var boss_texture: Texture2D = boss_timeline._timeline_portrait(boss_unit)
+        check(boss_texture != null, "commander timeline loads the dedicated portrait: " + boss_id)
+        if boss_texture != null:
+            check(boss_texture.get_size() == boss_case["size"], "commander portrait uses its approved source canvas: " + boss_id)
+    var ordinary_enemy: BattleUnitScript = BattleUnitScript.new()
+    ordinary_enemy.team = "enemy"
+    ordinary_enemy.character_id = "roadreaver"
+    ordinary_enemy.display_name = "Roadwolf Reaver"
+    ordinary_enemy.class_id = "roadreaver"
+    ordinary_enemy.portrait_id = "roadreaver"
+    ordinary_enemy.is_commander = false
+    var ordinary_enemy_texture: Texture2D = boss_timeline._timeline_portrait(ordinary_enemy)
+    check(ordinary_enemy_texture is AtlasTexture, "ordinary enemies retain the compact archetype-atlas timeline treatment")
+    boss_timeline.free()
 
     for kind in ["soldier", "orc"]:
         for anim in ["idle", "walk", "attack", "hurt", "death"]:

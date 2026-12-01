@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+<title>The Star-Eater — original KindleWake boss portrait</title>
+<desc>Original project-authored square bust illustration for the KindleWake commander timeline. No external images, fonts, filters or linked resources.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#555d89"/><stop offset="1" stop-color="#0c1124"/></linearGradient>
+ <radialGradient id="aura" cx=".5" cy=".42" r=".62"><stop stop-color="#b3b5ef" stop-opacity=".48"/><stop offset="1" stop-color="#b3b5ef" stop-opacity="0"/></radialGradient>
+ <linearGradient id="skin" x1=".15" y1="0" x2=".8" y2="1"><stop stop-color="#a5b1ca"/><stop offset=".58" stop-color="#a5b1ca"/><stop offset="1" stop-color="#151a32"/></linearGradient>
+ <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#272e50"/><stop offset="1" stop-color="#151a32"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0dfb5"/><stop offset=".35" stop-color="#a7b2cb"/><stop offset=".72" stop-color="#705d47"/><stop offset="1" stop-color="#a7b2cb"/></linearGradient>
+ <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4e3b8"/><stop offset=".55" stop-color="#d3c5ff"/><stop offset="1" stop-color="#151a32"/></linearGradient>
+</defs>
+<rect width="384" height="384" fill="url(#bg)"/>
+<circle cx="192" cy="166" r="160" fill="url(#aura)"/>
+<path d="M30 384V276Q55 225 95 207M354 384V276Q329 225 289 207" fill="none" stroke="#a7b2cb" stroke-width="2" opacity=".22"/>
+<path d="M54 384Q62 286 124 265H260Q322 286 330 384Z" fill="url(#cloth)" stroke="#a7b2cb" stroke-width="3"/>
+
+<g fill="none" stroke="#b8c1e9" opacity=".5"><circle cx="192" cy="167" r="137" stroke-width="2"/><ellipse cx="192" cy="167" rx="157" ry="66" stroke-width="2" transform="rotate(-28 192 167)"/><path d="M43 90L341 244M55 254L328 78" stroke-width="1.5"/></g>
+<g fill="#e2d8ff"><circle cx="79" cy="80" r="3"/><circle cx="302" cy="76" r="4"/><circle cx="324" cy="186" r="2.5"/><circle cx="65" cy="234" r="2.5"/><circle cx="267" cy="45" r="2"/></g>
+<path d="M48 384Q58 284 116 259L153 242H231L268 259Q326 284 336 384Z" fill="#1e2544" stroke="#a8b3d6" stroke-width="4"/>
+<path d="M98 302L152 267L175 305L150 384H76ZM286 302L232 267L209 305L234 384H308Z" fill="#343b64" stroke="#7887b4" stroke-width="3"/>
+<path d="M152 119Q192 86 232 119L225 246Q210 278 192 285Q174 278 159 246Z" fill="#1d2744" stroke="#a5b6d5" stroke-width="4"/>
+<path d="M164 136Q192 112 220 136L214 221Q204 245 192 251Q180 245 170 221Z" fill="#3e4b72" stroke="#9caed4" stroke-width="3"/>
+<path d="M168 176L184 164L192 180L200 164L216 176" fill="none" stroke="#d9d2f1" stroke-width="4"/>
+<path d="M174 190L184 184L192 194L200 184L210 190" fill="none" stroke="#d7c7ff" stroke-width="5"/>
+<circle cx="179" cy="190" r="5" fill="#e7dcff"/><circle cx="205" cy="190" r="5" fill="#e7dcff"/>
+<path d="M192 203L181 225L192 238L203 225Z" fill="#0d142b" stroke="#a5b6d5" stroke-width="3"/>
+<path d="M154 251L192 274L230 251L247 305L192 350L137 305Z" fill="#20284b" stroke="#8d9dc6" stroke-width="3"/>
+<path d="M192 271L204 295L192 319L180 295Z" fill="#d6c7ff" stroke="#6c78aa" stroke-width="2"/>
+<path d="M192 276L192 314" stroke="#6b83c2" stroke-width="3"/>
+<path d="M148 92L192 52L236 92L192 133Z" fill="none" stroke="#b9c6e8" stroke-width="4"/>
+<path d="M192 57L200 78L223 82L205 96L210 119L192 106L174 119L179 96L161 82L184 78Z" fill="#d5c9ff" stroke="#8b9cc8" stroke-width="2"/>
+
+<rect x="9" y="9" width="366" height="366" rx="17" fill="none" stroke="url(#metal)" stroke-width="4"/>
+<rect x="17" y="17" width="350" height="350" rx="12" fill="none" stroke="#f1dfba" stroke-width="1" opacity=".32"/>
+<path d="M153 24H178L192 39L206 24H231M153 360H178L192 345L206 360H231" fill="none" stroke="#a7b2cb" stroke-width="2" opacity=".78"/>
+<path d="M192 17L198 28L192 39L186 28Z M192 345L198 356L192 367L186 356Z" fill="#d3c5ff" stroke="#a7b2cb" stroke-width="1"/>
+</svg>

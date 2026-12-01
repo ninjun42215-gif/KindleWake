@@ -1415,7 +1415,7 @@
         "ldr": 18,
         "mor": 90
       },
-      "portrait_id": "iron_veteran"
+      "portrait_id": "boss_hollow_hart"
     },
     "boss_drowned_crown": {
       "name": "Admiral Veyr, the Drowned Crown",
@@ -1445,7 +1445,7 @@
         "ldr": 18,
         "mor": 90
       },
-      "portrait_id": "silver_oracle"
+      "portrait_id": "boss_drowned_crown"
     },
     "boss_ash_regent": {
       "name": "Kharzug the Ash Regent",
@@ -1475,7 +1475,7 @@
         "ldr": 18,
         "mor": 90
       },
-      "portrait_id": "dusk_rogue"
+      "portrait_id": "boss_ash_regent"
     },
     "boss_pale_matriarch": {
       "name": "The Pale Matriarch",
@@ -1505,7 +1505,7 @@
         "ldr": 18,
         "mor": 90
       },
-      "portrait_id": "shieldmaiden"
+      "portrait_id": "boss_pale_matriarch"
     },
     "boss_briar_sovereign": {
       "name": "The Briar Sovereign",
@@ -1535,7 +1535,7 @@
         "ldr": 18,
         "mor": 90
       },
-      "portrait_id": "courtier"
+      "portrait_id": "boss_briar_sovereign"
     },
     "boss_star_eater": {
       "name": "The Star-Eater",
@@ -1565,7 +1565,7 @@
         "ldr": 18,
         "mor": 90
       },
-      "portrait_id": "ash_scout"
+      "portrait_id": "boss_star_eater"
     },
     "boss_last_cantor": {
       "name": "The Last Cantor",
@@ -1595,7 +1595,7 @@
         "ldr": 18,
         "mor": 90
       },
-      "portrait_id": "briar_warden"
+      "portrait_id": "boss_last_cantor"
     },
     "hask_convoy_champion": {
       "name": "Hask Gravelteeth, Roadwolf Captain",
@@ -1660,7 +1660,7 @@
         "ldr": 15,
         "mor": 90
       },
-      "portrait_id": "night_scholar"
+      "portrait_id": "ash_bailiff"
     },
     "checkpoint_sergeant": {
       "name": "Writ-Captain Odran Vale",
