@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "art/precision-mobile-virtual-stick-2026-11-30"
+      - "ux/virtual-stick-lifecycle-reset-2026-12-02"
     paths:
       - "Kindlewake/scripts/ui/virtual_stick.gd"
       - "Kindlewake/tests/virtual_stick_test.gd"
@@ -51,7 +52,7 @@ jobs:
       - name: Load all authored scenes
         run: godot --headless --path Kindlewake --script res://tests/scene_smoke_test.gd
 
-      - name: Exercise touch ownership, deadzone and mouse fallback
+      - name: Exercise touch ownership, lifecycle recovery and mouse fallback
         run: godot --headless --path Kindlewake --script res://tests/virtual_stick_test.gd
 
       - name: Run strict gameplay regression suite
