@@ -145,3 +145,17 @@ Remaining release gates:
 7. Complete asset ledger/credits reconciliation and designer review of encounter balance.
 
 **Disposition: HOLD.** No merge, force-push, branch deletion, repository-setting change, secret access, physical-device test or production release occurred.
+
+
+## Independent source-handoff integrity recheck
+
+The latest available main source snapshot is still [Manual Source Handoff run #44446304164](https://github.com/ninjun42215-gif/KindleWake/actions/runs/44446304164), artifact [#14493885543](https://github.com/ninjun42215-gif/KindleWake/actions/runs/44446304164/artifacts/14493885543).
+
+- Downloaded artifact ZIP SHA-256: `336280efa6d5250a3c1d6880d528eda4d54948183e6b5945b10814139e7c7513`, matching GitHub artifact metadata.
+- Outer ZIP integrity: passed.
+- Reassembled the three source parts using the included manifest. Reassembled archive SHA-256: `ebed2bbafa78b7a3bfe1f6c096218f4c909f03e367d5ebb54e2a37a604a3ae95`, matching `PARTS-MANIFEST.json`.
+- Reassembled source ZIP integrity: passed.
+- `FILE-MANIFEST.json`: **370 tracked files**, **0 excluded**, **0 missing/hash/size mismatches**.
+- `HANDOFF-METADATA.json` records `refs/heads/main` at exact commit `13f66ec19476c9af5ed2b5c81af95e4d8a026876`, workflow run `44446304164`, attempt 1.
+
+The snapshot is internally intact and corresponds to current main, which has not advanced. No newer main source-handoff run was found.
