@@ -119,7 +119,63 @@ func _run() -> void:
     stick._gui_input(mouse_up)
     _check(not stick.mouse_active and stick.value.is_zero_approx(), "mouse release resets movement")
 
-    _check(emitted.size() >= 10, "movement changes continue to emit the existing vector_changed signal")
+    # Android may not deliver the owning finger's release after backgrounding.
+    var paused_touch := InputEventScreenTouch.new()
+    paused_touch.index = 12
+    paused_touch.pressed = true
+    paused_touch.position = centre
+    stick._gui_input(paused_touch)
+    var paused_drag := InputEventScreenDrag.new()
+    paused_drag.index = 12
+    paused_drag.position = centre + Vector2(58.0, 0.0)
+    stick._gui_input(paused_drag)
+    _check(stick.pointer_id == 12 and stick.value.x > 0.98, "touch is active before Android pause")
+    stick._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+    _check(stick.pointer_id == -1 and stick.value.is_zero_approx(), "Android pause releases touch ownership and movement")
+    stick._gui_input(paused_drag)
+    _check(stick.pointer_id == -1 and stick.value.is_zero_approx(), "late drag after pause cannot restart movement")
+
+    # Desktop focus loss can also interrupt a touch release.
+    var focus_touch := InputEventScreenTouch.new()
+    focus_touch.index = 14
+    focus_touch.pressed = true
+    focus_touch.position = centre
+    stick._gui_input(focus_touch)
+    var focus_drag := InputEventScreenDrag.new()
+    focus_drag.index = 14
+    focus_drag.position = centre + Vector2(-58.0, 0.0)
+    stick._gui_input(focus_drag)
+    _check(stick.pointer_id == 14 and stick.value.x < -0.98, "touch is active before desktop focus loss")
+    stick._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+    _check(stick.pointer_id == -1 and stick.value.is_zero_approx(), "desktop focus loss releases touch ownership")
+
+    # A mouse press interrupted by focus loss must not remain latched.
+    mouse_down.position = centre
+    stick._gui_input(mouse_down)
+    mouse_motion.position = centre + Vector2(0.0, -58.0)
+    stick._gui_input(mouse_motion)
+    _check(stick.mouse_active and stick.value.y < -0.98, "mouse is active before focus loss")
+    stick._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+    _check(not stick.mouse_active and stick.value.is_zero_approx(), "focus loss releases mouse ownership")
+
+    # Resume/focus-in are defensive reset points if an OS pause/focus-out was missed.
+    stick._gui_input(mouse_down)
+    stick._gui_input(mouse_motion)
+    stick._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+    _check(not stick.mouse_active and stick.value.is_zero_approx(), "Android resume clears stale mouse input")
+    stick._gui_input(mouse_down)
+    stick._gui_input(mouse_motion)
+    stick._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+    _check(not stick.mouse_active and stick.value.is_zero_approx(), "desktop focus-in clears stale mouse input")
+
+    var event_count_before_idle_notifications := emitted.size()
+    stick._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+    stick._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+    stick._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+    stick._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+    _check(emitted.size() == event_count_before_idle_notifications, "idle lifecycle notifications do not emit duplicate movement resets")
+
+    _check(emitted.size() >= 18, "movement changes continue to emit the existing vector_changed signal")
 
     stick.queue_free()
     await process_frame
