@@ -52,18 +52,17 @@ A non-finite or extremely large value could trigger unsafe conversion or mislead
 
 ## Verification
 
-**Verified code/test head:** `726a37b3588938fa80f0c10d316938d563abec2e`
+**Verified code/test head:** `90211ccd6bd837bd61eca887a8e64ed63975590c`
 
-- [Rune AP Restore Integrity #46806692283](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46806692283) — passed on the exact code/test head.
+- [Rune AP Restore Integrity #46806908464](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46806908464) — passed on the exact code/test head.
   - Godot 4.2.2 project import: passed.
   - Authored scene smoke test: passed.
-  - Focused rune AP suite: **32 checks, 0 failures**.
+  - Focused rune AP suite: **34 checks, 0 failures**.
   - Full strict gameplay suite: **1,009 checks, 0 failures**.
   - Balance simulation: all 30 battles reached a result; player side won 18/30, average 17.5 turns.
-- [Workflow YAML Lint #46806769357](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46806769357) — passed on the documentation-update head `0084ab8433ed75ce59967c2f385871db1f9762bf`.
-- A duplicate run for the same code/test head was cancelled after the successful run completed; it did not represent a test failure.
+- [Workflow YAML Lint #46806908681](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46806908681) — passed on the same code/test head.
 
-The final PR head may advance for handoff-only documentation updates. Such updates do not alter the verified code/test tree; inspect the PR's latest YAML lint result before review.
+A later handoff-only commit may advance the PR head; it does not alter the verified code/test tree. Confirm the latest handoff-head YAML lint before review.
 
 No Android APK export, emulator visual check or physical-device test is claimed for this child PR. The parent PR #193's Android build completed import, tests and APK export but its emulator stage failed with the known GLES3/SwiftShader rendering issue. This child workflow is headless and does not resolve or bypass that release blocker.
 
