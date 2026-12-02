@@ -348,7 +348,7 @@ static func from_dict(d: Dictionary) -> PartyState:
         p.inventory[str(k)] = int(inv[k])
     for sg in (d.get("sigil_inv", []) as Array):
         if typeof(sg) == TYPE_DICTIONARY:
-            p.sigil_inv.append((sg as Dictionary).duplicate(true))
+            p.sigil_inv.append(RuneSystemScript.normalize_instance(sg))
         elif str(sg) != "":
-            p.sigil_inv.append({"id": str(sg), "ap": 0})
+            p.sigil_inv.append(RuneSystemScript.normalize_instance(sg))
     return p

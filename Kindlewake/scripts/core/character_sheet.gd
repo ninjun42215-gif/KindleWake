@@ -447,12 +447,7 @@ static func from_dict(d: Dictionary):
     for group in SIGIL_GROUPS:
         var arr: Array = []
         for entry in (sg.get(group, []) as Array):
-            if typeof(entry) == TYPE_DICTIONARY:
-                arr.append((entry as Dictionary).duplicate(true))
-            elif str(entry) != "":
-                arr.append({"id": str(entry), "ap": 0})
-            else:
-                arr.append({})
+            arr.append(RuneSystemScript.normalize_instance(entry))
         s.sigils[group] = arr
     return s
 
@@ -469,8 +464,9 @@ static func sigil_max_level(sdef: Dictionary) -> int:
 
 static func sigil_level(inst: Dictionary, sdef: Dictionary) -> int:
     var lv := 1
+    var current_ap: int = RuneSystemScript.safe_ap(inst.get("ap", 0))
     for th in (sdef.get("ap", []) as Array):
-        if int(inst.get("ap", 0)) >= int(th):
+        if current_ap >= int(th):
             lv += 1
     return lv
 
@@ -485,7 +481,7 @@ static func sigil_ap_to_next(inst: Dictionary, sdef: Dictionary) -> int:
     var lv: int = sigil_level(inst, sdef)
     if lv > th.size():
         return 0
-    return int(th[lv - 1]) - int(inst.get("ap", 0))
+    return int(th[lv - 1]) - RuneSystemScript.safe_ap(inst.get("ap", 0))
 
 
 static func sigil_level_data(sdef: Dictionary, lv: int) -> Dictionary:
@@ -663,7 +659,7 @@ func award_ap(amount: int, items: Dictionary, sdefs: Dictionary) -> Array:
         var gain: int = int(ceil(float(amount) * float(socket_ap_mult(group, items)) * float(pct) / 100.0))
         var th: Array = sd.get("ap", [])
         var cap: int = int(th[th.size() - 1])
-        var old_ap: int = int(inst.get("ap", 0))
+        var old_ap: int = RuneSystemScript.safe_ap(inst.get("ap", 0))
         inst["ap"] = mini(cap, old_ap + gain)
         var after: int = sigil_level(inst, sd)
         var new_skills: Array[String] = []
