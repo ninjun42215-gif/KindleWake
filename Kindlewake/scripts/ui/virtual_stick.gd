@@ -19,6 +19,26 @@ func _ready() -> void:
     queue_redraw()
 
 
+func _notification(what: int) -> void:
+    # Android may cancel a touch sequence when the app is backgrounded.
+    # Desktop focus changes can interrupt mouse/touch release delivery too.
+    if (
+        what == NOTIFICATION_APPLICATION_PAUSED
+        or what == NOTIFICATION_APPLICATION_RESUMED
+        or what == NOTIFICATION_APPLICATION_FOCUS_OUT
+        or what == NOTIFICATION_APPLICATION_FOCUS_IN
+    ):
+        _cancel_active_input()
+
+
+func _cancel_active_input() -> void:
+    var had_active_input := pointer_id != -1 or mouse_active or not value.is_zero_approx()
+    pointer_id = -1
+    mouse_active = false
+    if had_active_input:
+        _set_value(Vector2.ZERO)
+
+
 func _gui_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         var touch := event as InputEventScreenTouch
