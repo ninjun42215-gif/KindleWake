@@ -1,0 +1,64 @@
+name: Rune AP Restore Integrity
+
+on:
+  push:
+    branches:
+      - "fix/rune-ap-save-normalization-2026-12-02"
+    paths:
+      - "Kindlewake/scripts/core/character_sheet.gd"
+      - "Kindlewake/scripts/core/party_state.gd"
+      - "Kindlewake/scripts/core/rune_system.gd"
+      - "Kindlewake/scripts/core/item_info.gd"
+      - "Kindlewake/tests/rune_ap_integrity_test.gd"
+      - ".github/workflows/rune-ap-integrity.yml"
+  pull_request:
+    paths:
+      - "Kindlewake/scripts/core/character_sheet.gd"
+      - "Kindlewake/scripts/core/party_state.gd"
+      - "Kindlewake/scripts/core/rune_system.gd"
+      - "Kindlewake/scripts/core/item_info.gd"
+      - "Kindlewake/tests/rune_ap_integrity_test.gd"
+      - ".github/workflows/rune-ap-integrity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rune-ap-integrity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  godot-validation:
+    name: Godot import, scene smoke and rune AP restore regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact branch head
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Download official Godot 4.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/godot"
+          curl --fail --location --retry 3 --output "${RUNNER_TEMP}/godot.zip" \
+            https://github.com/godotengine/godot/releases/download/4.2.2-stable/Godot_v4.2.2-stable_linux.x86_64.zip
+          unzip -q "${RUNNER_TEMP}/godot.zip" -d "${RUNNER_TEMP}/godot"
+          chmod +x "${RUNNER_TEMP}/godot/Godot_v4.2.2-stable_linux.x86_64"
+          ln -s "${RUNNER_TEMP}/godot/Godot_v4.2.2-stable_linux.x86_64" "${RUNNER_TEMP}/godot/godot"
+          echo "${RUNNER_TEMP}/godot" >> "${GITHUB_PATH}"
+
+      - name: Import Godot project and resources
+        run: godot --headless --editor --path Kindlewake --quit-after 120
+
+      - name: Load all authored scenes
+        run: godot --headless --path Kindlewake --script res://tests/scene_smoke_test.gd
+
+      - name: Exercise rune AP normalization and save restoration
+        run: godot --headless --path Kindlewake --script res://tests/rune_ap_integrity_test.gd
+
+      - name: Run strict gameplay regression suite
+        run: godot --headless --path Kindlewake --script res://tests/run_tests.gd

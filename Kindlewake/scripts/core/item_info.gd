@@ -2,6 +2,7 @@ class_name ItemInfo
 extends RefCounted
 
 const CharacterSheetScript = preload("res://scripts/core/character_sheet.gd")
+const RuneSystemScript = preload("res://scripts/core/rune_system.gd")
 ## Text helpers for the party screen and the tests: one place that decides how stats, items, sigils and skills read.
 
 const STAT_NAMES := {
@@ -150,7 +151,7 @@ static func sigil_ap_text(inst: Dictionary, sdef: Dictionary) -> String:
         return "MAX"
     var th: Array = sdef.get("ap", [])
     var lv: int = CharacterSheetScript.sigil_level(inst, sdef)
-    return "%d/%d AP" % [int(inst.get("ap", 0)), int(th[lv - 1])]
+    return "%d/%d AP" % [RuneSystemScript.safe_ap(inst.get("ap", 0)), int(th[lv - 1])]
 
 
 ## Two or three words that fit on a socket button: "Embers Lv2".
