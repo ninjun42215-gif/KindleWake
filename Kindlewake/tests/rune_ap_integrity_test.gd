@@ -35,6 +35,7 @@ func _test_safe_ap_and_instances() -> void:
     _check(RuneSystemScript.safe_ap(INF) == 0, "positive infinity AP is rejected")
     _check(RuneSystemScript.safe_ap(-INF) == 0, "negative infinity AP is rejected")
     _check(RuneSystemScript.safe_ap(1.0e30) == RuneSystemScript.MAX_INSTANCE_AP, "oversized finite AP is bounded")
+    _check(RuneSystemScript.safe_ap(2147483648) == RuneSystemScript.MAX_INSTANCE_AP, "oversized integer AP is bounded")
     var normalized: Dictionary = RuneSystemScript.normalize_instance({"id":"ember","ap":INF,"spawned":true,"future_tag":"kept"})
     _check(int(normalized.get("ap", -1)) == 0 and bool(normalized.get("spawned", false)), "instance normalization repairs AP and preserves known metadata")
     _check(str(normalized.get("future_tag", "")) == "kept", "unknown rune-instance metadata is preserved")
@@ -111,3 +112,10 @@ func _test_rune_runtime_and_fusion() -> void:
     _check(CharacterSheetScript.sigil_ap_to_next({"id":"mend","ap":INF}, mend) == 60, "socketed rune progress safely handles infinity")
     _check(ItemInfoScript.sigil_progress({"id":"mend","ap":INF}, mend) == "Lv 1/4, 60 AP to next", "rune progress UI safely handles malformed AP")
     _check(ItemInfoScript.sigil_ap_text({"id":"mend","ap":INF}, mend) == "0/60 AP", "rune socket AP label safely handles malformed AP")
+    var ap_sheet = CharacterSheetScript.new()
+    ap_sheet.equipment["weapon"] = "test_weapon"
+    ap_sheet.sigils["weapon"] = [{"id":"mend","ap":INF}]
+    var ap_items := {"test_weapon":{"sockets":1,"ap_mult":1}}
+    var ap_defs := {"mend":{"ap":[60,220,520],"levels":[{},{},{},{}]}}
+    var ap_report: Array = ap_sheet.award_ap(10, ap_items, ap_defs)
+    _check(ap_report.size() == 1 and int(ap_sheet.sigils["weapon"][0].get("ap", -1)) == 10, "battle AP awards safely repair non-finite socket AP before progress")
