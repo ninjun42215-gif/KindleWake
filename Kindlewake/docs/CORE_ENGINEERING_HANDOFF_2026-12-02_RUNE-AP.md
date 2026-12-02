@@ -6,7 +6,8 @@
 **Parent PR:** [#193 — Normalize malformed personality data during character restore](https://github.com/ninjun42215-gif/KindleWake/pull/193)  
 **Parent head:** `6a3514c785fdd98375dbbba5f4e47856c65f28d1`  
 **Working branch:** `fix/rune-ap-save-normalization-2026-12-02`  
-**New PR:** pending creation after commit.
+**New PR:** [#196 — Normalize malformed rune AP during party restore and progression](https://github.com/ninjun42215-gif/KindleWake/pull/196)  
+**Implementation commit:** `726a37b3588938fa80f0c10d316938d563abec2e`
 
 ## Finding
 
