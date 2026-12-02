@@ -50,9 +50,14 @@ The focused `tests/virtual_stick_test.gd` now exercises:
 
 The existing `.github/workflows/virtual-stick-validation.yml` runs Godot 4.2.2 import, all-scene smoke, focused virtual-stick tests and the strict project regression suite. Its push filter now includes this follow-up branch, while the pull-request path filter remains scoped to the controller, its test and the workflow.
 
-## Verification status
+## Verification status — exact code/test/workflow head `ab72ca5fa6047c9ec15670838a2aa1645c23ff52`
 
-CI results are authoritative for the exact code/test/workflow head. This handoff was added after the implementation files; the workflow result must be recorded here after the run completes. Do not infer success from branch creation or PR creation.
+- [Mobile Exploration Stick Validation #46824132557](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46824132557) — **passed**: Godot 4.2.2 editor import, **20/20 authored scenes**, **24/24 focused virtual-stick checks**, and **1,009/1,009 strict project checks**.
+- [Workflow YAML Lint #46824132624](https://github.com/ninjun42215-gif/KindleWake/actions/runs/46824132624) — **passed**.
+- The focused test explicitly simulated Android pause/resume and desktop focus-out/focus-in notifications, including delayed drag rejection and idle-notification idempotence.
+- The final handoff update is documentation-only; no runtime/test/workflow source changed after the verified code/test/workflow head.
+
+Still required after automated validation:
 
 Still required after automated validation:
 1. Godot editor inspection at 1280×720, 720×1280 and 360×640.
