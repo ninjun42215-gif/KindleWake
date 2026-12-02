@@ -63,7 +63,7 @@ Still required after automated validation:
 1. Godot editor inspection at 1280×720, 720×1280 and 360×640.
 2. Physical Android interruption testing: notification shade, app switch, system permission/dialog, lock/unlock, resume, one-finger movement and multi-touch.
 3. Confirm the controller remains legible over grass, forest, water and snow and does not cover interaction prompts.
-4. Android renderer/process-survival QA remains a separate project-wide blocker documented by QA PR #164; this change adds no shader and does not claim to fix it.
+4. Android rendering was not exercised by this child workflow. The mainline legacy AOSP/SwiftShader smoke has a documented black-screen failure; draft QA PR #164 proposes an API 35 Google APIs x86_64 emulator path and reports a successful exact-head emulator smoke on 26 November 2026. PR #164 remains unmerged, so that newer CI path is not yet the mainline baseline. No physical handset test is claimed here.
 
 ## Provenance
 
