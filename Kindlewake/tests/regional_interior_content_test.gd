@@ -71,8 +71,11 @@ func _initialize() -> void:
 
 func _check_room_identity(definitions: Dictionary, map_id: String, required: String, label: String) -> void:
     var rows: Array = definitions.get(map_id, {}).get("rows", [])
-    var joined := "".join(PackedStringArray(rows))
-    for glyph in required:
+    var joined := ""
+    for row_value in rows:
+        joined += str(row_value)
+    for index in range(required.length()):
+        var glyph := required.substr(index, 1)
         check(joined.contains(glyph), label + " contains its authored " + glyph + " detail")
 
 
