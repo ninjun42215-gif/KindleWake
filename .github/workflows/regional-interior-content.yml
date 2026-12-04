@@ -1,0 +1,29 @@
+name: Regional Interior Content Validation
+
+on:
+  pull_request:
+    branches:
+      - art/regional-interior-room-dressing-2026-11-28
+    paths:
+      - "Kindlewake/data/locations.json"
+      - "Kindlewake/tests/regional_interior_content_test.gd"
+      - ".github/workflows/regional-interior-content.yml"
+  push:
+    branches:
+      - art/vessmoor-tarnholt-keep-interiors-2026-12-04
+
+permissions:
+  contents: read
+
+jobs:
+  interior-content:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.2.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Godot version
+        run: godot --version
+      - name: Validate all authored map connectivity and room dressing
+        working-directory: Kindlewake
+        run: godot --headless --path . --script res://tests/regional_interior_content_test.gd
