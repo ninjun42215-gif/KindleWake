@@ -2756,6 +2756,18 @@ func _test_campaign_restore_validation() -> void:
     var malformed_position: Dictionary = payload.duplicate(true)
     malformed_position["world_pos"] = ["north", null]
     check(not RegionSaveState.is_valid_campaign_payload(malformed_position), "campaign restore rejects malformed world coordinates")
+    var non_finite_position: Dictionary = payload.duplicate(true)
+    non_finite_position["world_pos"] = [NAN, 0.0]
+    check(not RegionSaveState.is_valid_campaign_payload(non_finite_position), "campaign restore rejects NaN world coordinates")
+    var infinite_position: Dictionary = payload.duplicate(true)
+    infinite_position["world_pos"] = [0.0, INF]
+    check(not RegionSaveState.is_valid_campaign_payload(infinite_position), "campaign restore rejects infinite world coordinates")
+    var non_finite_region_position: Dictionary = payload.duplicate(true)
+    non_finite_region_position["world_positions"] = {"sethmarch": [0.0, -INF]}
+    check(not RegionSaveState.is_valid_campaign_payload(non_finite_region_position), "campaign restore rejects non-finite saved regional coordinates")
+    var non_finite_stat: Dictionary = payload.duplicate(true)
+    non_finite_stat["party"]["sheets"]["torren"]["base_stats"] = {"hp": NAN}
+    check(not RegionSaveState.is_valid_campaign_payload(non_finite_stat), "campaign restore rejects non-finite numeric character stats")
     var malformed_inventory: Dictionary = payload.duplicate(true)
     malformed_inventory["party"]["inventory"] = []
     check(not RegionSaveState.is_valid_campaign_payload(malformed_inventory), "campaign restore rejects invalid inventory structures")

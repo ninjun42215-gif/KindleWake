@@ -142,7 +142,12 @@ static func is_valid_campaign_payload(payload: Dictionary) -> bool:
 
 
 static func _is_number(value: Variant) -> bool:
-    return typeof(value) in [TYPE_INT, TYPE_FLOAT]
+    var value_type := typeof(value)
+    if value_type == TYPE_INT:
+        return true
+    if value_type == TYPE_FLOAT:
+        return is_finite(float(value))
+    return false
 
 
 static func _is_valid_numeric_dictionary(value: Variant) -> bool:
