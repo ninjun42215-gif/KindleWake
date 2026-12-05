@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - art/regional-interior-room-dressing-2026-11-28
+      - art/vessmoor-tarnholt-keep-interiors-2026-12-04
     paths:
       - "Kindlewake/data/locations.json"
       - "Kindlewake/tests/regional_interior_content_test.gd"
@@ -11,6 +12,7 @@ on:
   push:
     branches:
       - art/vessmoor-tarnholt-keep-interiors-2026-12-04
+      - art/redwater-seed-store-interior-2026-12-05
 
 permissions:
   contents: read
