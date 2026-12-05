@@ -9,7 +9,7 @@ const TARGETS := [
     "redwater_inn", "redwater_market", "redwater_recruit",
     "milefort_inn", "milefort_market", "milefort_recruit",
     "tarnholt_inn", "sallow_keep_hall", "sallow_keep_barracks",
-    "elderbough_watch_hall", "quillon_archive"
+    "elderbough_watch_hall", "quillon_archive", "redwater_storehouse"
 ]
 
 var checks := 0
@@ -64,6 +64,7 @@ func _initialize() -> void:
     _check_room_identity(definitions, "sallow_keep_barracks", "BC", "barracks")
     _check_room_identity(definitions, "elderbough_watch_hall", "NS", "watch hall")
     _check_room_identity(definitions, "quillon_archive", "SXP", "archive")
+    _check_room_identity(definitions, "redwater_storehouse", "SUC", "seed store")
 
     print("\nRegional interior checks: %d   Failures: %d" % [checks, failures])
     quit(1 if failures > 0 else 0)
