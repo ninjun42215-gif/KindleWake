@@ -31,11 +31,22 @@ Four regression assertions were added to the existing campaign-restore validatio
 - `Kindlewake/tests/run_tests.gd`
 - This handoff.
 
-## Verification status
-The patch is committed for review. No local Godot executable or Android device is available in this execution context. Exact-head GitHub Actions verification is required before treating the regression suite as passed. Do not claim Android rendering or physical-device validation from headless tests.
+## Exact-head verification — 2026-12-06
+All four GitHub Actions workflows completed successfully on implementation commit `1a218933fc7e57691b97a341f4d5d318c16b43bc`:
+- [Build Android APK #47471428167](https://github.com/ninjun42215-gif/KindleWake/actions/runs/47471428167) — success. Its `apk` job reports successful project import, headless scene smoke/strict tests/APK export, APK upload, KVM setup, Android emulator install and launch, and diagnostic-log upload.
+- [Project Health Audit #47471428209](https://github.com/ninjun42215-gif/KindleWake/actions/runs/47471428209) — success.
+- [Workflow YAML Lint #47471428181](https://github.com/ninjun42215-gif/KindleWake/actions/runs/47471428181) — success.
+- [Version Sync #47471428187](https://github.com/ninjun42215-gif/KindleWake/actions/runs/47471428187) — success.
 
-## Known release blockers
-The QA handoff on PR #172 (Run 21) records that the legacy AOSP/SwiftShader emulator path has produced black screenshots and GLES3 fragment-uniform link errors. PR #164 owns the Android emulator/release verification workflow. The launcher PNG follow-up PR #198 also still requires an exact-head Godot export and APK verification. No APK or production release is produced by this change.
+Artifacts from Android Build #47471428167:
+- APK archive: [Kindlewake-APK artifact #15912490008](https://github.com/ninjun42215-gif/KindleWake/actions/runs/47471428167).
+- Test logs: artifact #15911139937, available from the same run.
+- APK artifact archive size: 65,297,787 bytes.
+
+The workflow's emulator install/launch step passed. This is stronger than the earlier legacy black-screen failures, but it is not a substitute for inspecting the screenshot/logcat for readable gameplay or testing on a physical Android handset. No physical-device approval is claimed.
+
+## Known release blockers and coordination
+The QA handoff on PR #172 (Run 21) records earlier legacy AOSP/SwiftShader black screenshots and GLES3 fragment-uniform link errors. PR #164 owns Android emulator/release verification. Compare the new successful emulator launch evidence with that QA-owned renderer investigation; do not change its workflow in this PR. The launcher PNG follow-up PR #198 and interior-content PRs #199/#201 remain separate visual/export work.
 
 ## Review boundaries
 - Main remains unchanged.
