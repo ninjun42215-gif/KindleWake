@@ -41,3 +41,11 @@
 1. Inspect #15967324157 test-log artifact's logcat and screenshot to determine why the app process exited.
 2. Re-run #200's Android emulator check after addressing the confirmed app exit; do not accept am start Status: ok as runtime success.
 3. Fix the multiline overlay command construction in the emulator harness and fail on renderer/script fatal errors without 
+
+## Run 24 diagnostic addendum — 2026-12-06
+
+Downloaded and inspected test-log artifact #15967324157 (ZIP SHA-256: `f6fa8f102960bb3aea301b6a32a13176e43e93e85d9d1e2cc531854a99a2ff0b`). The included `honor400-emulator.png` is 1368×632 and entirely black. Logcat records four `SceneShaderGLES3` program-link failures because fragment shader uniforms exceed `GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)`, plus the global shader-variable buffer warning above 16,384 bytes. The game starts as PID 1831; about two seconds later Android records `Process 1831 exited due to signal 9 (Killed)`, and ActivityManager reports the foreground process died. No FATAL EXCEPTION or GDScript SCRIPT/PARSE error was found in the inspected log. The renderer errors and process kill are both confirmed, but causality is not proven; an OS/emulator/external kill (including resource pressure) remains possible. The Android job correctly failed its 30-second `pidof` liveness gate. APK artifact #15967571303 was uploaded before the gate failed; artifact ZIP SHA-256 is `20024322583ee5d94cf116265b1e8184c18b0d679413c61c66351b910a299539`. The build summary reports an APK SHA prefix only (`d6400636e440a613`), so no full inner-APK digest is claimed.
+
+The same job log exposes a malformed multiline `cmd overlay enable-exclusive` invocation: shell interprets output lines such as `---` and `com.android.systemui` as separate commands. This is a harness defect to fix independently; it does not by itself explain the app process death.
+
+Run 24 findings and artifact IDs were posted to PR #200 and this handoff PR. No merge, device test, settings change or release occurred.
