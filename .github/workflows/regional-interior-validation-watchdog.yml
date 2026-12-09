@@ -1,0 +1,40 @@
+name: Regional Interior Validation Watchdog
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - qa/regional-interior-validation-watchdog-2026-12-09
+  pull_request:
+    branches:
+      - art/redwater-seed-store-interior-2026-12-05
+    paths:
+      - "Kindlewake/data/locations.json"
+      - "Kindlewake/tests/regional_interior_content_test.gd"
+      - ".github/workflows/regional-interior-validation-watchdog.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regional-interior-watchdog-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: barichello/godot-ci:4.2.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Godot 4.2.2
+        run: |
+          godot --version
+          godot --version | grep -E '^4\.2\.2'
+      - name: Validate complete location catalogue and authored interiors
+        working-directory: Kindlewake
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          godot --headless --path . --script res://tests/regional_interior_content_test.gd
