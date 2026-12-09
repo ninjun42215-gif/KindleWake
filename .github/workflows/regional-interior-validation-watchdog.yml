@@ -27,14 +27,14 @@ jobs:
     container:
       image: barichello/godot-ci:4.2.2
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Verify Godot 4.2.2
         run: |
           godot --version
-          godot --version | grep -E '^4\.2\.2'
+          godot --version | grep -E '^4\\.2\\.2'
       - name: Validate complete location catalogue and authored interiors
         working-directory: Kindlewake
         timeout-minutes: 10
         run: |
-          set -euo pipefail
+          set -eu
           godot --headless --path . --script res://tests/regional_interior_content_test.gd
