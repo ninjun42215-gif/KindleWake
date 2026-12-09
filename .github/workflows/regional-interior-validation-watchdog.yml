@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - qa/regional-interior-validation-watchdog-2026-12-09
+      - qa/fix-godot-watchdog-posix-shell-2026-12-09
   pull_request:
     branches:
       - art/redwater-seed-store-interior-2026-12-05
