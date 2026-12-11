@@ -32,7 +32,7 @@ jobs:
       - name: Verify Godot 4.2.2
         run: |
           godot --version
-          godot --version | grep -E '^4\\.2\\.2'
+          godot --version | grep -E '^4\.2\.2'
       - name: Validate complete location catalogue and authored interiors
         working-directory: Kindlewake
         timeout-minutes: 10
