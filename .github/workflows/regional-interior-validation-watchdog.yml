@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - qa/regional-interior-validation-watchdog-2026-12-09
+      - qa/fix-godot-watchdog-posix-shell-2026-12-09
   pull_request:
     branches:
       - art/redwater-seed-store-interior-2026-12-05
@@ -27,7 +28,7 @@ jobs:
     container:
       image: barichello/godot-ci:4.2.2
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Verify Godot 4.2.2
         run: |
           godot --version
@@ -36,5 +37,5 @@ jobs:
         working-directory: Kindlewake
         timeout-minutes: 10
         run: |
-          set -euo pipefail
+          set -eu
           godot --headless --path . --script res://tests/regional_interior_content_test.gd
