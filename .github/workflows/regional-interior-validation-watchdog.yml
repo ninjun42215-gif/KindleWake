@@ -5,9 +5,11 @@ on:
   push:
     branches:
       - qa/regional-interior-validation-watchdog-2026-12-09
+      - qa/fix-godot-watchdog-posix-shell-2026-12-09
+      - qa/watchdog-pr-trigger-coverage-2026-12-12
   pull_request:
-    branches:
-      - art/redwater-seed-store-interior-2026-12-05
+    # Deliberately omit branches: GitHub filters this field against the PR base,
+    # not the source/head branch. Paths keep this workflow scoped to relevant changes.
     paths:
       - "Kindlewake/data/locations.json"
       - "Kindlewake/tests/regional_interior_content_test.gd"
@@ -17,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: regional-interior-watchdog-${{ github.ref }}
+  group: regional-interior-watchdog-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -27,14 +29,20 @@ jobs:
     container:
       image: barichello/godot-ci:4.2.2
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # actions/checkout v4.2.2
       - name: Verify Godot 4.2.2
         run: |
           godot --version
-          godot --version | grep -E '^4\.2\.2'
+          godot --version | grep -F '4.2.2'
+      - name: Import project and register global classes
+        working-directory: Kindlewake
+        timeout-minutes: 5
+        run: |
+          set -eu
+          godot --headless --editor --path . --import
       - name: Validate complete location catalogue and authored interiors
         working-directory: Kindlewake
         timeout-minutes: 10
         run: |
-          set -euo pipefail
+          set -eu
           godot --headless --path . --script res://tests/regional_interior_content_test.gd
