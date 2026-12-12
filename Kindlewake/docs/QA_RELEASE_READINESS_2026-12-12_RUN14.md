@@ -139,3 +139,19 @@ This does not establish a mainline gameplay or Android pass. No full Android bui
 - No gameplay, story, map, save, asset, project setting or release-secret changes.
 - No merge, force-push, branch deletion, repository-setting mutation or release publication.
 - No physical Android handset test claimed.
+
+
+## Post-publication poll (2026-12-12 18:11 PHT)
+
+After the report commit was created, exact-head workflow runs appeared for PR #207 commit `43344e50ccaef3bc9e914f934d0098b2f5e87c93`:
+
+- Push watchdog #48961815247: in progress; container initialized, checkout and Godot 4.2.2 version check passed; the new “Import project and register global classes” step was still running at the final poll. The interior script step had not started.
+- PR watchdog #48961818796: in progress; container initialization was still running at the final poll.
+- Push YAML lint #48961815252: success.
+- PR YAML lint #48961818822: success.
+
+The new import step is therefore genuinely executing on the exact updated head, but its exit status and the subsequent interior regression result remain pending. No Godot pass is claimed.
+
+PR #208 documentation YAML lint #48961858574 completed successfully. This verifies workflow YAML only; it does not constitute project or Android validation. The PR #208 report branch compares to main as one commit ahead, zero behind, with one documentation file changed.
+
+The PR #207 branch compares to main as 17 commits ahead, zero behind. This is a stacked content branch containing the existing regional-interior data and handoff chain plus watchdog changes; this run changed only the watchdog workflow file on that branch. Do not confuse the branch's cumulative diff against main with the scope of this run.
