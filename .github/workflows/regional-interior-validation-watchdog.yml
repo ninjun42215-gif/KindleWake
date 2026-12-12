@@ -34,6 +34,12 @@ jobs:
         run: |
           godot --version
           godot --version | grep -F '4.2.2'
+      - name: Import project and register global classes
+        working-directory: Kindlewake
+        timeout-minutes: 5
+        run: |
+          set -eu
+          godot --headless --editor --path . --import
       - name: Validate complete location catalogue and authored interiors
         working-directory: Kindlewake
         timeout-minutes: 10
