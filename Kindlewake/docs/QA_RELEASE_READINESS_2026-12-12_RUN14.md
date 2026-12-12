@@ -155,3 +155,20 @@ The new import step is therefore genuinely executing on the exact updated head, 
 PR #208 documentation YAML lint #48961858574 completed successfully. This verifies workflow YAML only; it does not constitute project or Android validation. The PR #208 report branch compares to main as one commit ahead, zero behind, with one documentation file changed.
 
 The PR #207 branch compares to main as 17 commits ahead, zero behind. This is a stacked content branch containing the existing regional-interior data and handoff chain plus watchdog changes; this run changed only the watchdog workflow file on that branch. Do not confuse the branch's cumulative diff against main with the scope of this run.
+
+
+## Final Run 14 validation update (2026-12-12)
+
+The push-triggered watchdog on PR #207 exact head `43344e50ccaef3bc9e914f934d0098b2f5e87c93` completed successfully:
+
+- Run: https://github.com/ninjun42215-gif/KindleWake/actions/runs/48961815247
+- Job ID: `150592524602`, conclusion: success.
+- Godot 4.2.2 version check: passed.
+- New clean headless editor import/class-registration step: passed.
+- Full regional interior test script: passed.
+- Exact log summary: `Regional interior checks: 100   Failures: 0`.
+- Push YAML lint #48961815252: passed.
+
+This is the first demonstrated successful Godot 4.2.2 regional-interior regression run for this watchdog chain. It confirms the import step resolves the `LocalMap` global-class compile failure in a clean CI container. The test checks map catalogue parsing/connectivity, 15 authored interiors' existence, furniture/timber-floor treatment, authored NPC/service spots, exit doors and specific room-identity glyphs. It is a data/regression test, not a visual room walkthrough.
+
+The separate PR-triggered watchdog run #48961818796 remained in progress at the final poll; it had passed checkout and version verification and was executing the import step. The successful push run is sufficient to establish the exact-head test pass, while the PR-trigger duplicate remains pending.
