@@ -172,3 +172,57 @@ The push-triggered watchdog on PR #207 exact head `43344e50ccaef3bc9e914f934d009
 This is the first demonstrated successful Godot 4.2.2 regional-interior regression run for this watchdog chain. It confirms the import step resolves the `LocalMap` global-class compile failure in a clean CI container. The test checks map catalogue parsing/connectivity, 15 authored interiors' existence, furniture/timber-floor treatment, authored NPC/service spots, exit doors and specific room-identity glyphs. It is a data/regression test, not a visual room walkthrough.
 
 The separate PR-triggered watchdog run #48961818796 remained in progress at the final poll; it had passed checkout and version verification and was executing the import step. The successful push run is sufficient to establish the exact-head test pass, while the PR-trigger duplicate remains pending.
+
+
+## Run 15 follow-up verification (2026-12-13)
+
+### PR #207 — both trigger paths now pass
+
+Exact tested workflow head: `43344e50ccaef3bc9e914f934d0098b2f5e87c93`.
+
+- Push-triggered regional watchdog #48961815247: completed **success**.
+- Pull-request-triggered regional watchdog #48961818796: completed **success**.
+- Push YAML lint #48961815252: completed **success**.
+- PR YAML lint #48961818822: completed **success**.
+
+Both watchdog executions completed the Godot 4.2.2 bootstrap/import and full regional-interior regression. The successful push run records `Regional interior checks: 100   Failures: 0`. The exact PR-triggered run also concluded success. This resolves the previous uncertainty about the stacked PR trigger path. The scope remains authored map-data/connectivity regression, not visual walkthrough or device interaction.
+
+### PR #208 — exact-head Android job re-inspected
+
+Exact artifact/source head: `12687e523c415acefee7012705b0601c586f3a37`.
+
+Run: https://github.com/ninjun42215-gif/KindleWake/actions/runs/48961924530
+
+Workflow results:
+- Project Health Audit #48961924527 — success.
+- Synchronize Project Version #48961924492 — success.
+- Workflow YAML Lint #48961924550 — success.
+- Build Android APK #48961924530 — failure.
+
+Job inspection shows the APK job's import, scene smoke, strict tests and APK export step succeeded; upload succeeded. Emulator installation succeeded and Android resolved/launched `com.kindlewake.game/com.godot.game.GodotApp` with `Status: ok`. After the 30-second wait, the final `pidof com.kindlewake.game` assertion failed: `Kindlewake did not remain running after launcher start`.
+
+The job log also confirms the overlay setup command is passed as a multiline argument and split into shell commands. Android reports `---: inaccessible or not found` and `com.android.systemui: inaccessible or not found`. This is a test-harness configuration defect. It must be corrected without removing or relaxing the process-liveness assertion.
+
+The log retrieved for this run does not contain sufficient app-side fatal diagnostics to attribute the process disappearance to the overlay warnings, GLES3 shader linking, memory pressure, or another cause. Causality remains undetermined; inspect the uploaded logcat and screenshot artifact before changing renderer settings.
+
+Artifacts:
+- APK artifact #16611866385, exact head above, 65,297,759 bytes; GitHub artifact digest `sha256:3580a6c8b67ae3ddf09ae08ae461ba063ec97baa5888575c2e99908e504f3664`.
+  https://github.com/ninjun42215-gif/KindleWake/actions/runs/48961924530/artifacts/16611866385
+- Diagnostics artifact #16611851816, 105,837 bytes; digest `sha256:e2a481175acbe4dc07e1e105f5914eb5e4eddbc5f41e270cca1af417161a37df`.
+  https://github.com/ninjun42215-gif/KindleWake/actions/runs/48961924530/artifacts/16611851816
+
+The APK is a CI candidate only. Emulator liveness failed; it is not release-approved. No production signing or physical-device test is claimed.
+
+### Repository and release disposition
+
+Repository metadata confirms the default branch is `main`, public, and auto-merge is disabled. Main remains at `13f66ec19476c9af5ed2b5c81af95e4d8a026876`. The PR search returned 62 open PRs. This connector inspection did not return a complete branch inventory or current branch-protection settings, so those are not newly asserted here.
+
+No runtime code, game content, maps, saves, assets, repository settings or secrets were changed in this follow-up. No merge, force-push, branch deletion or release publication occurred.
+
+### Next actions
+
+1. Fix the Android emulator overlay configuration at its source (likely the emulator setup action input) so overlay package arguments are supplied in the documented format; keep the 30-second wait and PID liveness gate.
+2. Re-run Android on the exact updated commit and inspect the screenshot plus full logcat. Distinguish app crash, OS kill, renderer failure and emulator harness errors before assigning root cause.
+3. Keep the APK candidate unapproved until visible title/menu content and sustained process liveness pass.
+4. Complete visual walkthroughs of the 15 authored interiors and physical Android touch/save-load/performance testing.
+5. Verify current main branch protection through repository settings when an authorized settings inspection is available.
