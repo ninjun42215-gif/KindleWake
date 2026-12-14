@@ -4,6 +4,7 @@ extends Node2D
 const LOCAL_ARCHITECTURE_ATLAS: Texture2D = preload("res://assets/art/tiles/local_architecture.svg")
 const LOCAL_ARCHITECTURE_DETAIL_ATLAS: Texture2D = preload("res://assets/art/tiles/local_architecture_detail.svg")
 const RegionalArchitectureStyleScript = preload("res://scripts/ui/regional_architecture_style.gd")
+const DungeonEnvironmentStyleScript = preload("res://scripts/ui/dungeon_environment_style.gd")
 
 const CharacterSheetScript = preload("res://scripts/core/character_sheet.gd")
 
@@ -91,6 +92,8 @@ func _load_map(id: String, spawn: Vector2i) -> void:
     current_map_id = id
     architecture_tint = RegionalArchitectureStyleScript.tint_for_location(id)
     architecture_seed = RegionalArchitectureStyleScript.seed_for_location(id)
+    if DungeonEnvironmentStyleScript.has_palette(id):
+        architecture_tint = DungeonEnvironmentStyleScript.wall_tint(id)
     lmap = maps[id]
     # Reapply discovered secret passages when a map is revisited.
     for secret_spot in lmap.spots:
@@ -1055,8 +1058,12 @@ func _draw_tile(c: Vector2i) -> void:
     var h: float = WorldMap.hash01(c.x, c.y, 17)
     var architecture_h: float = RegionalArchitectureStyleScript.variant_for_cell(architecture_seed, c, 17)
     var indoor: bool = lmap.kind == "interior"
+    # Dungeon floors use their authored environment palette rather than the settlement grass.
+    var dungeon_floor := lmap.kind == "dungeon" and (t == "." or t == "E")
+    if dungeon_floor:
+        _draw_dungeon_floor(c, o, full)
     # ground under everything that stands on it
-    if "=BSKXHUPCN+".contains(t):
+    elif "=BSKXHUPCN+".contains(t):
         draw_rect(full, _shade(Color(0.50, 0.36, 0.22), c, 0.08))
         if int(c.x + c.y) % 2 == 0:
             draw_line(o + Vector2(0, TILE * 0.5), o + Vector2(TILE, TILE * 0.5), Color(0, 0, 0, 0.12), 1.0)
@@ -1154,6 +1161,22 @@ func _draw_tile(c: Vector2i) -> void:
                     Art.draw_prop(self, variants[mini(variants.size() - 1, int(WorldMap.hash01(c.x, c.y, 47) * float(variants.size())))], prop_center + Vector2(0, -5), 0.20)
     if indoor and t == "#" and c.y == 0:
         draw_rect(Rect2(o + Vector2(0, TILE - 6), Vector2(TILE, 6)), Color(0, 0, 0, 0.3))
+
+
+## Draw a restrained 48px stone/earth tile treatment with deterministic wear.
+## The treatment is map-specific but purely procedural and allocates no textures.
+func _draw_dungeon_floor(cell: Vector2i, origin: Vector2, full: Rect2) -> void:
+    var variation := DungeonEnvironmentStyleScript.variation_for_cell(current_map_id, cell, 31)
+    draw_rect(full, DungeonEnvironmentStyleScript.floor_color(current_map_id, cell))
+    draw_rect(Rect2(origin + Vector2(2, 2), Vector2(TILE - 4, TILE - 4)), DungeonEnvironmentStyleScript.seam_color(current_map_id), false, 1.0)
+    draw_line(origin + Vector2(3, 3), origin + Vector2(TILE - 4, 3), DungeonEnvironmentStyleScript.highlight_color(current_map_id), 1.0)
+    draw_line(origin + Vector2(3, TILE - 3), origin + Vector2(TILE - 3, TILE - 3), DungeonEnvironmentStyleScript.seam_color(current_map_id), 1.0)
+    if variation > 0.72:
+        var crack_start := origin + Vector2(8.0 + variation * 9.0, 12.0 + variation * 5.0)
+        draw_line(crack_start, crack_start + Vector2(5.0, 7.0), DungeonEnvironmentStyleScript.crack_color(current_map_id), 1.0)
+        draw_line(crack_start + Vector2(5.0, 7.0), crack_start + Vector2(10.0, 8.0), DungeonEnvironmentStyleScript.crack_color(current_map_id), 1.0)
+    if variation > 0.93:
+        draw_line(origin + Vector2(30, 17), origin + Vector2(38, 19), DungeonEnvironmentStyleScript.highlight_color(current_map_id), 1.0)
 
 
 func _draw_tree(c: Vector2i) -> void:
