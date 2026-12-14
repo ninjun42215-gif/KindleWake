@@ -226,3 +226,53 @@ No runtime code, game content, maps, saves, assets, repository settings or secre
 3. Keep the APK candidate unapproved until visible title/menu content and sustained process liveness pass.
 4. Complete visual walkthroughs of the 15 authored interiors and physical Android touch/save-load/performance testing.
 5. Verify current main branch protection through repository settings when an authorized settings inspection is available.
+
+
+
+## Core engineering follow-up — 2026-12-14
+
+### PR #207 exact-head watchdog verification completed
+
+The exact PR head remains `43344e50ccaef3bc9e914f934d0098b2f5e87c93`.
+
+Both watchdog triggers have now completed successfully. I independently fetched the latest job-step records:
+
+- Push run [#48961815247](https://github.com/ninjun42215-gif/KindleWake/actions/runs/48961815247), job `150592524602`: success.
+- PR-triggered run [#48961818796](https://github.com/ninjun42215-gif/KindleWake/actions/runs/48961818796), job `150592534988`: success.
+- Push YAML lint [#48961815252](https://github.com/ninjun42215-gif/KindleWake/actions/runs/48961815252): success.
+- The push-run output records `Regional interior checks: 100   Failures: 0`.
+
+Both job records show successful checkout, Godot 4.2.2 verification, clean headless editor import/global-class registration, and completion of the full regional-interior validation step. This closes the exact-head PR-trigger verification gap noted earlier.
+
+This remains headless catalogue/connectivity/content regression evidence. It does not establish visual room walkthroughs, compact-phone readability, touch interaction, or physical Android behavior.
+
+### Documentation and review synchronization
+
+The PR #207 description was updated with the exact head, run IDs, test totals, scope boundary, and stacked-branch dependency warning. PR #208 received a follow-up review comment so its earlier “run pending” timing note is not mistaken for current status.
+
+### Repository snapshot refresh
+
+- Main remains `13f66ec19476c9af5ed2b5c81af95e4d8a026876` (latest main commit: 2026-11-19).
+- Open PR search returned 69 open PRs.
+- Branch API pagination returned 212 branches (100 + 100 + 12).
+- No merge, main write, force-push, branch deletion, settings mutation, or release publication was performed.
+
+### Gameplay integration backlog — current PR metadata
+
+The following focused gameplay PRs remain open, draft, and based directly on current main at the inspected snapshot:
+
+- [PR #170](https://github.com/ninjun42215-gif/KindleWake/pull/170), head `85f5366a197ba3e55a9eecb0aff911f13e0876ed`: lethal rune-status battle turn recovery; 8 commits, 3 files.
+- [PR #174](https://github.com/ninjun42215-gif/KindleWake/pull/174), head `4c4400d8565e02d9c6cad23e580c85b7c4c1c263`: equipment enhancement stat scaling with legacy slot-key fallback; 8 commits, 3 files.
+- [PR #182](https://github.com/ninjun42215-gif/KindleWake/pull/182), head `ed28b188a189eb1ca2c4c2219bd09898633d8386`: governor intelligence/leadership bonuses; 25 commits, 7 files.
+
+These are existing proposals, not newly implemented or newly certified in this run. Review their exact current diffs and checks before integration. Avoid creating duplicate implementations.
+
+### Remaining release and visual gates
+
+1. Complete visual walkthroughs of all authored interiors at landscape and compact-phone sizes.
+2. Verify Android title/menu rendering and sustained process liveness on a current exact-head build.
+3. Diagnose the Android process disappearance from screenshot and full logcat evidence; fix malformed overlay argument handling without weakening the liveness assertion.
+4. Complete physical-device touch, save/Continue, frame-pacing, thermal and storage tests.
+5. Review gameplay PRs #170, #174 and #182 in dependency order and run their strict tests against the integration tree.
+
+**Disposition:** the regional-interior headless regression is now verified at 100 checks / 0 failures on both push and PR trigger paths. Production Android release remains on HOLD; no physical-device pass is claimed.
