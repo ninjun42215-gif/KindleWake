@@ -30,6 +30,7 @@ const HoldingSystem = preload("res://scripts/core/holding_system.gd")
 const CompanionQuestSystem = preload("res://scripts/core/companion_quest_system.gd")
 const ArtScript = preload("res://scripts/ui/art.gd")
 const RegionalArchitectureStyleScript = preload("res://scripts/ui/regional_architecture_style.gd")
+const DungeonEnvironmentStyleScript = preload("res://scripts/ui/dungeon_environment_style.gd")
 const ChroniclePolitics = preload("res://scripts/core/chronicle_diplomacy_system.gd")
 const TradeSystemScript = preload("res://scripts/core/trade_system.gd")
 ## Headless test-suite + AI-vs-AI battle simulator. Run from the project folder:
@@ -282,19 +283,31 @@ func _test_regional_architecture_style() -> void:
     var local_map_catalog: Dictionary = gd.locations.get("maps", {})
     var non_dungeon_map_count := 0
     var styled_map_count := 0
-    var dungeons_remain_neutral := true
+    var dungeon_map_count := 0
+    var dungeon_palettes_complete := true
+    var dungeon_ids: Array[String] = []
     for location_id in local_map_catalog.keys():
         var map_id := str(location_id)
         var region_id := RegionalArchitectureStyleScript.region_for_location(map_id)
         if map_id.begins_with("dungeon_"):
-            if region_id != "":
-                dungeons_remain_neutral = false
+            dungeon_map_count += 1
+            dungeon_ids.append(map_id)
+            if region_id != "" or not DungeonEnvironmentStyleScript.has_palette(map_id):
+                dungeon_palettes_complete = false
         else:
             non_dungeon_map_count += 1
             if region_id != "":
                 styled_map_count += 1
     check(non_dungeon_map_count == 48 and styled_map_count == non_dungeon_map_count, "all 48 current town and interior maps inherit their documented region palette")
-    check(dungeons_remain_neutral, "all ten dungeon maps remain neutral until their own environment kits are authored")
+    check(dungeon_map_count == 10 and dungeon_palettes_complete and DungeonEnvironmentStyleScript.DUNGEON_PALETTES.size() == dungeon_map_count, "all ten dungeons use dedicated environment palettes without borrowing settlement regions")
+    var dungeon_palettes_are_distinct := true
+    for i in range(dungeon_ids.size()):
+        for j in range(i + 1, dungeon_ids.size()):
+            if DungeonEnvironmentStyleScript.floor_color(dungeon_ids[i], Vector2i(2, 2)) == DungeonEnvironmentStyleScript.floor_color(dungeon_ids[j], Vector2i(2, 2)):
+                dungeon_palettes_are_distinct = false
+    check(dungeon_palettes_are_distinct, "each dungeon has a distinct deterministic floor material")
+    var dungeon_renderer_source := FileAccess.get_file_as_string("res://scripts/ui/location_scene.gd")
+    check(dungeon_renderer_source.contains("DungeonEnvironmentStyleScript.floor_color") and dungeon_renderer_source.contains("_draw_dungeon_floor"), "LocalMap renderer integrates the dungeon material palette at runtime")
     check(RegionalArchitectureStyleScript.tint_for_location("unmapped_future_settlement") == Color.WHITE, "unmapped locations retain the neutral legacy architecture appearance")
     check(RegionalArchitectureStyleScript.REGION_TINTS.size() == 31, "subtle architecture palettes are defined for all 31 canonical continent regions")
     var palette_valid := true
