@@ -276,3 +276,63 @@ These are existing proposals, not newly implemented or newly certified in this r
 5. Review gameplay PRs #170, #174 and #182 in dependency order and run their strict tests against the integration tree.
 
 **Disposition:** the regional-interior headless regression is now verified at 100 checks / 0 failures on both push and PR trigger paths. Production Android release remains on HOLD; no physical-device pass is claimed.
+
+
+## Run 11 follow-up — 2026-12-14
+
+### Current repository snapshot
+- Main remains `13f66ec19476c9af5ed2b5c81af95e4d8a026876`; the latest commit listing still dates it to 2026-11-19.
+- Open PR search returned 62 results.
+- Branch search returned 200 names across two pages; additional pagination was not exhausted in this run.
+- Current newly active visual PR: [#209 — Give each dungeon a distinct material identity](https://github.com/ninjun42215-gif/KindleWake/pull/209).
+- Main remains unchanged; no merge, force-push, branch deletion, repository-setting mutation or release publication occurred.
+
+### Android failure — stronger root-cause evidence
+I downloaded and inspected diagnostic artifact [#14493611498](https://github.com/ninjun42215-gif/KindleWake/actions/runs/44446304169/artifacts/14493611498) from main's Android build run [#44446304169](https://github.com/ninjun42215-gif/KindleWake/actions/runs/44446304169). The job completed project import, scene smoke, strict tests, APK export and APK upload, then failed emulator process liveness.
+
+The actual screenshot is a completely black 1368×632 frame. The extracted `android-logcat.txt` records:
+- Godot 4.2.2 starts on OpenGL ES 3.0 / GL Compatibility using Google SwiftShader.
+- Warning: `rendering/limits/global_shader_variables/buffer_size` exceeds the device maximum uniform buffer size of 16384.
+- `SceneShaderGLES3: Program linking failed`.
+- `Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)`.
+- Godot reports that the shader failed to compile and could not be bound.
+- Immediately afterward `GodotActivity` logs `Destroying Godot app...` and `Force quitting Godot instance`; ActivityManager records the KindleWake process dying.
+- The workflow's final `pidof com.kindlewake.game` assertion then fails.
+
+This is stronger evidence than the earlier overlay-command hypothesis. The malformed `cmd overlay enable-exclusive` invocation is a separate emulator-runner warning; do not attribute the app-side shader-link failure to it. The exact shader/global-variable source still needs auditing before changing limits or renderer settings.
+
+Created [Issue #211](https://github.com/ninjun42215-gif/KindleWake/issues/211) with the reproduced evidence, artifact link, required investigation and acceptance criteria. No renderer workaround was applied.
+
+### New dungeon visual PR #209
+- [PR #209](https://github.com/ninjun42215-gif/KindleWake/pull/209) introduces ten deterministic dungeon material palettes and a Godot regression workflow.
+- Branch `art/dungeon-floor-identity-2026-12-14` compares to main as 18 commits ahead / 0 behind.
+- Its declared parent is the settlement architecture branch at `38f7ebeef8561563ce3348a479e4e0edfaa16a8f`; comparison against that exact parent is 7 commits ahead / 0 behind.
+- Changed files include the new palette helper, the existing local-map renderer, strict test suite, workflow and handoff. No story/map geometry/save schema is described as changed.
+- Workflow YAML lint [#49230051594](https://github.com/ninjun42215-gif/KindleWake/actions/runs/49230051594) is recorded as passed in the visual handoff. The exact-head Godot run was not found in the available run listing when inspected. Do not claim GDScript or strict suite success until the workflow actually runs on the branch head.
+- Screenshots, 3 viewport sizes, dungeon entry/exit walkthroughs, frame-time and physical Android checks remain outstanding. Keep the child PR stacked; do not merge it directly to main without its parent chain.
+
+### README checkpoint correction
+The README contained two stale blocks labeled authoritative/current main, with old SHAs `8a1f9e...` and `496f6c...`. Opened [PR #210](https://github.com/ninjun42215-gif/KindleWake/pull/210) from dedicated branch `qa/readme-checkpoint-consistency-2026-12-14`, based on current main. It marks both old snapshots and their APK/build details as historical and identifies current main as `13f66ec19476c9af5ed2b5c81af95e4d8a026876`.
+- Exact PR head: `07b7e90850f84d5af89a98945e17e6a921db674e`.
+- Push YAML lint [#49266976072](https://github.com/ninjun42215-gif/KindleWake/actions/runs/49266976072): passed.
+- PR YAML lint [#49266990899](https://github.com/ninjun42215-gif/KindleWake/actions/runs/49266990899): passed.
+- Version Sync [#49266990817](https://github.com/ninjun42215-gif/KindleWake/actions/runs/49266990817): passed.
+- Project Health [#49266990787](https://github.com/ninjun42215-gif/KindleWake/actions/runs/49266990787) and Android Build [#49266990790](https://github.com/ninjun42215-gif/KindleWake/actions/runs/49266990790) were still running at final poll. The Android run must not be treated as a new APK or runtime pass until its exact-head result is available.
+
+### Workflow and permission observations
+- Main Android workflow source is `.github/workflows/build-apk.yml`, blob `7f5ef9251ae0580791f5049637a4004dcb08630e`. It declares top-level and APK-job `contents: read`; only the tag-release job receives `contents: write`. This is least-privilege separation for the release attachment job.
+- The emulator action invocation remains a mutable `@v2` tag, as do several build actions (`checkout@v4`, `setup-python@v5`, cache/upload @v4). Pinning all third-party actions to reviewed immutable SHAs remains a supply-chain hardening item; do this in a focused workflow PR with compatibility checks.
+- Asset provenance ledger on main, blob `fe6bd75509af73b347cd0dbb37493439faa79ded`, lists the runtime-used Quaternius CC0 subset, Zerie permitted Soldier/Orc subset and original project-authored art as verified. Legacy voxel-building PNGs, LimeZu free pack and MountainRocks are explicitly unused; do not reintroduce without licence review.
+- Main README's historical asset/CI claims are now marked historical by PR #210; the current asset ledger was read directly from main.
+
+### Remaining release gates
+1. Audit the global shader-variable inventory and identify the material/specialization exceeding the GLES3 uniform limit; preserve all game rendering features.
+2. Rebuild exact corrected source and require visible title/menu screenshot plus sustained process liveness.
+3. Correct the emulator-runner overlay argument separately without weakening liveness checks.
+4. Run PR #209's exact-head Godot 4.2.2 workflow; then visually inspect all ten dungeon palettes at 1280×720, 720×1280 and 360×640.
+5. Reconcile the dungeon PR's parent settlement architecture branch before integration.
+6. Complete physical Android touch, pause/resume, save/load, thermal, storage and frame-pacing checks.
+7. Keep release signing and publication gated; no physical handset or production-signed APK is verified.
+
+### Safety
+No game runtime, story, map geometry, save data/schema, battle definitions, asset content, Android permissions or signing configuration was changed by QA in this run. README-only change is isolated in PR #210. No merge, force-push, branch deletion, repository-setting mutation, secret access or release publication.
