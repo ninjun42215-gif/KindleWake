@@ -61,6 +61,12 @@ A focused workflow imports the clean Godot project before running the strict pro
 
 Review this stacked visual branch only after its settlement-architecture parent is reconciled. Do not merge it directly to main as a standalone branch.
 
+## Current CI status — 2026-12-14
+
+- [Workflow YAML Lint #49230051594](https://github.com/ninjun42215-gif/KindleWake/actions/runs/49230051594): passed. All workflow YAML and the repository's handoff safety checks completed.
+- No Godot 4.2.2 run is currently associated with the latest dungeon-art head. The custom workflow file is present and YAML-valid, but its exact-head execution has not been observed in the available Actions run listing.
+- The local execution environment has no Godot executable. Do not claim GDScript import or the full strict test suite passed until GitHub Actions executes the new workflow against the current branch head.
+
 ## Remaining visual QA
 
 - Godot editor screenshots for all ten dungeons at 1280×720, 720×1280 and 360×640.
