@@ -1,4 +1,4 @@
-> **AUTHORITATIVE LIVE CHECKPOINT — 2026-11-16 02:49 UTC:** Canonical repository `ninjun42215-gif/KindleWake`; project directory `Kindlewake/`; default branch `main`; current main commit `8a1f9e4227c3541c34e17593bb317a88c1c2d7a6`. Game/Android version `0.12.0 / 1200`; save schema `4`; Godot `4.2.2`; level cap `250`; offline-first, no accounts, servers, multiplayer or INTERNET permission.
+> **HISTORICAL CHECKPOINT — 2026-11-16 02:49 UTC (superseded):** This block records an earlier `main` snapshot at `8a1f9e4227c3541c34e17593bb317a88c1c2d7a6`; it is not the current repository state. The latest commit returned by the repository commit listing on 2026-12-14 is `13f66ec19476c9af5ed2b5c81af95e4d8a026876` (2026-11-19). Re-run current-main workflows before using any historical build or APK evidence. The following build/artifact details are retained as historical evidence only. Game version shown by `Kindlewake/project.godot` on current main is `0.12.0`; Godot target is `4.2.2`.
 
 > **Verified current-main build:** [Android build #43794234232](https://github.com/ninjun42215-gif/KindleWake/actions/runs/43794234232) passed on exact SHA `8a1f9e4227c3541c34e17593bb317a88c1c2d7a6`: 18/18 scene loads, 948 strict checks / 0 failures, campaign lifecycle, Act V, 70 campaign-continuity checks, 39 Chronicle dynasty checks, 19 Chronicle family-development checks, balance simulation, APK signature verification and no requested Android permissions. Project Health Audit [#43794234198](https://github.com/ninjun42215-gif/KindleWake/actions/runs/43794234198), Version Sync [#43794234203](https://github.com/ninjun42215-gif/KindleWake/actions/runs/43794234203), Workflow YAML Lint [#43794234269](https://github.com/ninjun42215-gif/KindleWake/actions/runs/43794234269) and source handoff [#43794234231](https://github.com/ninjun42215-gif/KindleWake/actions/runs/43794234231) also passed on the exact SHA. APK artifact `14194230922`: 41,200,677-byte archive, SHA-256 `49873ba30a3eab807482734bf3881d84d72d6b03d1e769d43b73988d571d74f3`. The import scan still emits first-pass global-class resolution diagnostics (`CharacterSheet`, `BattleUnit`, `BattleMap`); the subsequent scene, strict-test and APK verification stages pass. Headless custom-cursor and GitHub Actions Node.js runtime deprecation warnings remain.
 
@@ -26,10 +26,10 @@
 
 Offline-first medieval tactical RPG built with Godot 4.2.2 (GDScript, GL Compatibility), targeting Android and iOS.
 
-## Live project checkpoint
+## Historical project checkpoint (superseded; do not use as current-main status)
 
 - Canonical source: tracked files under `Kindlewake/` in `ninjun42215-gif/KindleWake`.
-- Current `main`: `496f6c6a8130c920e0d9ed96f5e323c016d67c01`; game/Android version `0.12.0 / 1200`; save schema `4`.
+- Historical main snapshot recorded in this older section: `496f6c6a8130c920e0d9ed96f5e323c016d67c01`. Current main is `13f66ec19476c9af5ed2b5c81af95e4d8a026876` as of the 2026-12-14 repository inspection. Treat the remaining PR/build references in this section as historical, not current validation.
 - PR #28 is merged. Its exact merged source passed the Android APK build, Project Health Audit, source-handoff snapshot, version synchronization and workflow YAML lint.
 - Latest main APK artifact ID: `13720944780` (about 40.8 MB); build run: https://github.com/ninjun42215-gif/KindleWake/actions/runs/42724834624.
 - Real-device Android QA and third-party asset redistribution licensing remain outstanding. Do not claim device QA or commercial-release readiness without evidence.
