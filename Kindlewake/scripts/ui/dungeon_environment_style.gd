@@ -4,43 +4,43 @@ extends RefCounted
 
 const DUNGEON_PALETTES := {
     "dungeon_hollowroot": {
-        "floor": Color("#354239"), "wall": Color("#a0b39a"),
+        "floor": Color("#354239"), "wall": Color("#d5e0c9"),
         "seam": Color("#1f2d27"), "highlight": Color("#718b72"), "crack": Color("#87917a")
     },
     "dungeon_bell": {
-        "floor": Color("#3d4635"), "wall": Color("#a5b18d"),
+        "floor": Color("#3d4635"), "wall": Color("#d8dfbb"),
         "seam": Color("#273124"), "highlight": Color("#82936b"), "crack": Color("#9a9a70")
     },
     "dungeon_catacombs": {
-        "floor": Color("#3b414b"), "wall": Color("#a4b0c2"),
+        "floor": Color("#3b414b"), "wall": Color("#cbd5e5"),
         "seam": Color("#272d38"), "highlight": Color("#7d899d"), "crack": Color("#a6a6a0")
     },
     "dungeon_tideglass": {
-        "floor": Color("#30464a"), "wall": Color("#91b7ba"),
+        "floor": Color("#30464a"), "wall": Color("#b7d7d8"),
         "seam": Color("#203337"), "highlight": Color("#6d9da2"), "crack": Color("#a0c8c2")
     },
     "dungeon_northstar_wreck": {
-        "floor": Color("#493a2e"), "wall": Color("#c1a17c"),
+        "floor": Color("#493a2e"), "wall": Color("#e1c9a8"),
         "seam": Color("#30251f"), "highlight": Color("#987653"), "crack": Color("#b29a74")
     },
     "dungeon_sunken_tollhouse": {
-        "floor": Color("#35464a"), "wall": Color("#9eb8b8"),
+        "floor": Color("#35464a"), "wall": Color("#bed5d2"),
         "seam": Color("#233438"), "highlight": Color("#73999b"), "crack": Color("#9cb8ac")
     },
     "dungeon_wardens_barrow": {
-        "floor": Color("#494033"), "wall": Color("#c1ad88"),
+        "floor": Color("#494033"), "wall": Color("#e0cba5"),
         "seam": Color("#30291f"), "highlight": Color("#9a8058"), "crack": Color("#c1a77c")
     },
     "dungeon_ashen_granary": {
-        "floor": Color("#403a35"), "wall": Color("#b0a295"),
+        "floor": Color("#403a35"), "wall": Color("#d0c4b8"),
         "seam": Color("#2b2724"), "highlight": Color("#82766b"), "crack": Color("#a69a89")
     },
     "dungeon_wreck_kings_hold": {
-        "floor": Color("#343a3c"), "wall": Color("#9eaaa8"),
+        "floor": Color("#343a3c"), "wall": Color("#c4cecd"),
         "seam": Color("#22292b"), "highlight": Color("#6e7e7e"), "crack": Color("#a28d70")
     },
     "dungeon_stormwell": {
-        "floor": Color("#34414f"), "wall": Color("#9baec5"),
+        "floor": Color("#34414f"), "wall": Color("#c1d0e4"),
         "seam": Color("#222c39"), "highlight": Color("#718ca8"), "crack": Color("#a4b6c7")
     }
 }
