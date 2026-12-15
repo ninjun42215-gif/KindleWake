@@ -83,5 +83,5 @@ static func variation_for_cell(map_id: String, cell: Vector2i, salt: int = 0) ->
 
 static func _variation(map_id: String, cell: Vector2i, salt: int) -> float:
     var seed_value := map_id.hash()
-    var mixed := abs(seed_value + cell.x * 73856093 + cell.y * 19349663 + salt * 83492791)
+    var mixed: int = absi(seed_value + cell.x * 73856093 + cell.y * 19349663 + salt * 83492791)
     return float(mixed % 997) / 997.0
