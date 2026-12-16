@@ -1,0 +1,49 @@
+name: Regional Architecture Godot Validation
+
+on:
+  push:
+    branches:
+      - qa/regional-architecture-test-expectations-2026-12-15
+    paths:
+      - "Kindlewake/scripts/ui/location_scene.gd"
+      - "Kindlewake/scripts/ui/regional_architecture_style.gd"
+      - "Kindlewake/tests/run_tests.gd"
+      - ".github/workflows/regional-architecture-godot-validation.yml"
+  pull_request:
+    paths:
+      - "Kindlewake/scripts/ui/location_scene.gd"
+      - "Kindlewake/scripts/ui/regional_architecture_style.gd"
+      - "Kindlewake/tests/run_tests.gd"
+      - ".github/workflows/regional-architecture-godot-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regional-architecture-godot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  godot-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: barichello/godot-ci:4.2.2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # actions/checkout v4.2.2
+      - name: Verify Godot 4.2.2
+        run: |
+          godot --version
+          godot --version | grep -F '4.2.2'
+      - name: Import project and register global classes
+        working-directory: Kindlewake
+        timeout-minutes: 7
+        run: |
+          set -eu
+          godot --headless --editor --path . --import
+      - name: Run strict project regression suite
+        working-directory: Kindlewake
+        timeout-minutes: 15
+        run: |
+          set -eu
+          godot --headless --path . --script res://tests/run_tests.gd
