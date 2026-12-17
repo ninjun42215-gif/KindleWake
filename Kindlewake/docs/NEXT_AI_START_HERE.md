@@ -2,56 +2,85 @@
 
 **Canonical repository:** https://github.com/ninjun42215-gif/KindleWake  
 **Project directory:** `Kindlewake/`  
-**Live main SHA at handoff:** `9ac0b8c229337d3ac890403d7d359862359b9e97`  
+**Live main SHA inspected:** `13f66ec19476c9af5ed2b5c81af95e4d8a026876` (19 November 2026)  
 **Engine:** Godot 4.2.2 · GL Compatibility · Android  
-**Game / Android version:** `0.12.0 / 1200` · **Save schema:** `4` · **Level cap:** `250`
+**Game / Android version:** `0.12.0 / 1200` · **Save schema:** `4` · **Level cap:** `250`  
+**Checkpoint refreshed:** 17 December 2026
 
-## Verified current build
+> This is a repository-state handoff, not a claim that the current main build is Android release-certified. Always recheck exact-head GitHub Actions before relying on a build result.
 
-Main commit `9ac0b8c229337d3ac890403d7d359862359b9e97` passed:
+## Product and compatibility contract
 
-- [Build Android APK #43831250188](https://github.com/ninjun42215-gif/KindleWake/actions/runs/43831250188): first editor import clean (no script/parse errors), 18/18 scene smoke loads, **952 strict checks / 0 failures**, campaign lifecycle 0 failures, campaign continuity 70/70, Chronicle dynasty 39 checks, family development 19 checks, Act V and balance simulation.
-- Signed APK verified for `arm64-v8a` and `armeabi-v7a`; no Android permissions requested. APK artifact ID: `14208059689`.
-- [Project Health Audit #43831250533](https://github.com/ninjun42215-gif/KindleWake/actions/runs/43831250533), [Workflow YAML Lint #43831250108](https://github.com/ninjun42215-gif/KindleWake/actions/runs/43831250108), [Version Sync #43831250104](https://github.com/ninjun42215-gif/KindleWake/actions/runs/43831250104) and [source handoff #43831250102](https://github.com/ninjun42215-gif/KindleWake/actions/runs/43831250102) passed on the same SHA.
+- Offline-first mature fantasy tactical JRPG. Do not add accounts, backend services, multiplayer or Android INTERNET permission.
+- Preserve the established story, quests, characters, seven-continent atlas, combat, class progression, equipment, runes, traits, companions, faction/realm systems and Chronicle/family progression.
+- The atlas is not seven completed playable continents. The current playable regional scope must be checked against authored maps and tests; do not describe all seven continents as fully playable.
+- Keep save schema 4 compatible. Never change schema, remove fields, reset player data or alter campaign semantics without an explicit backward-compatible migration and legacy-save regression coverage.
+- Preserve Android/mobile constraints and the existing GL Compatibility renderer unless a measured, reproducible issue justifies a focused change.
 
-CI success is not physical Android device certification.
+## Live repository findings — 17 December 2026
 
-## What is in main
+### Main source and renderer
 
-- Offline-first tactical fantasy RPG; no accounts, backend, multiplayer or INTERNET permission.
-- Toroidal campaign overworld, controller/touch exploration and saved regional positions.
-- Playable Sethmarch / Brinegate Coast vertical slice; seven-continent atlas and original heraldry. The other six continents are **not all playable** yet.
-- Tactical combat, ally-aware AI pathfinding, class progression, equipment/runes, traits, companions, quests, faction diplomacy, holdings/realm administration, Chronicle and family progression.
-- Save schema 4 with semantic validation, backup recovery and campaign lifecycle tests.
-- Android build workflow uses read-only repository access; write access is isolated to version-tag release publishing.
-- Godot bootstrap now uses explicit preloads and the build fails on first-pass import errors rather than retrying over them.
+- Main remains `13f66ec19476c9af5ed2b5c81af95e4d8a026876`; its commit message is “Document local architecture tile atlas production pass”.
+- `Kindlewake/project.godot` selects `gl_compatibility` for desktop and mobile.
+- A complete recursive main-tree inventory returned 398 entries. No checked-in `.gdshader`, `.gdshaderinc`, `.shader`, `.glsl`, `.spv`, `.tres` or `.res` files were found, and no explicit global shader registrations were found in the searched source.
+- Android issue [#211](https://github.com/ninjun42215-gif/KindleWake/issues/211) records a GLES3/SwiftShader fragment-uniform link failure and GodotActivity teardown in prior emulator diagnostics. The source inventory means the precise failing shader variant is still unidentified; investigate engine-generated CanvasItem/CanvasRenderer variants, imported/runtime resources and the actual title scene. Do not blindly lower global shader limits, remove visual effects or claim the source cause is known.
+- Recommended diagnosis: reproduce the same export on a minimal blank Control/CanvasItem scene and on the title screen, capture complete shader compiler/linker output and logcat, then bisect scene/resource additions. Preserve GL Compatibility and mature visual effects until a minimal, evidence-backed correction is available.
 
-## Current blockers and limits
+### Regional interior and visual validation
 
-1. **Physical Android QA outstanding:** verify portrait/landscape, 20:9 screens, safe areas/notches, title → creator → new game, Chapter 1 courtyard touch, map travel/wrap, battle controls, pause/resume, long sessions, low-memory behavior and save → kill/relaunch → Continue.
-2. **Regional trading PR #81 is not merge-ready:** stale/diverged branch; cargo inventory, tariff/route authority, story/region gating, canonical route endpoints and mobile layout need a fresh implementation based on current main. Do not merge it wholesale.
-3. **Content breadth:** the global atlas is not the same as seven fully playable continents. Complete one tested regional vertical slice at a time.
-4. Governor-specific stat bonuses are not yet implemented. Confirm feature behavior against current code/tests before extending it.
-5. Recheck `Kindlewake/data/asset_provenance.json` and `Kindlewake/assets/art/CREDITS.md` before distribution. Only runtime-used assets marked verified should ship.
+- [PR #207](https://github.com/ninjun42215-gif/KindleWake/pull/207) records successful exact-head push and PR watchdog runs on `43344e50ccaef3bc9e914f934d0098b2f5e87c93`: [push run #48961815247](https://github.com/ninjun42215-gif/KindleWake/actions/runs/48961815247) and [PR run #48961818796](https://github.com/ninjun42215-gif/KindleWake/actions/runs/48961818796). The push output records 100 regional-interior checks and zero failures. This is headless catalogue/content validation, not visual or device QA.
+- [PR #169](https://github.com/ninjun42215-gif/KindleWake/pull/169) is the regional settlement architecture parent; [PR #209](https://github.com/ninjun42215-gif/KindleWake/pull/209) is a stacked dungeon floor-identity child. Respect the dependency: review/integrate the parent before its child. PR #209's documented exact-head suite found two source-string assertion failures caused by seeded `architecture_h` variants; [PR #212](https://github.com/ninjun42215-gif/KindleWake/pull/212) updates those QA assertions on the parent architecture branch. A fresh exact-head Godot run is required; do not claim the visual chain is validated from YAML lint alone.
+- Interior/headless checks do not establish visual room quality, mobile layout, map walkthroughs or GPU performance.
 
-## Open PR triage at this checkpoint
+### Android release gate
 
-- [#81 Regional trading](https://github.com/ninjun42215-gif/KindleWake/pull/81): blocked; rebuild on current main.
-- [#130 Authentication / offline credential documentation](https://github.com/ninjun42215-gif/KindleWake/pull/130): draft documentation; review for accuracy before marking ready.
-- Older stacked or heavily diverged PRs (#42, #46, #63, #66, #78 and old lore branches) are references only. Inspect their diffs and port small reviewed slices; do not bulk merge.
+- APK export or installation is not proof of successful gameplay. Historical emulator evidence includes a successful export/install followed by GodotActivity teardown and process-liveness failure; another API 35 Google APIs/OCR run recorded a readable title/menu on its own exact head. These are different source/workflow snapshots and must not be conflated.
+- Physical Android QA remains outstanding in the handoff evidence reviewed here. Test title → creator → new game, Chapter 1 courtyard interaction, map travel/wrap, battle controls, pause/resume, safe areas/orientation, long sessions, low-memory behavior and save → force-stop → relaunch → Continue on real devices.
+- Do not publish a production release or label an APK verified without exact-source provenance, successful runtime checks and device qualification.
 
-## Workflow rules
+## Open work to inspect before touching code
 
-1. Inspect live `main`, open PRs and exact-head CI before editing. This checkpoint SHA is historical once main advances.
-2. Use a short-lived branch and focused PR. Never edit main directly, force-push, or bypass checks.
-3. Preserve existing story, systems, JSON data, player saves and schema compatibility. Add migrations and regression tests before any schema change.
-4. Keep the game fully offline. Do not add accounts, servers, multiplayer or INTERNET permission.
-5. Require Build Android APK, Project Health Audit, Workflow YAML Lint and Version Sync on the exact PR head. Use expected-head-SHA merge.
-6. A headless scene load or APK export is not physical-device QA. Report the distinction accurately.
-7. Update `docs/SESSION_HANDOFF.md`, this file and relevant design docs when a meaningful change is merged.
+These are live PR candidates found during the 17 December inventory; re-fetch their current state, head/base SHAs, changed files, dependency and exact-head checks before acting.
 
-## Best next engineering step
+- [#208 — QA/release-readiness handoff](https://github.com/ninjun42215-gif/KindleWake/pull/208), documentation-only.
+- [#212 — architecture variant test expectations](https://github.com/ninjun42215-gif/KindleWake/pull/212), QA-only and stacked on the regional architecture parent.
+- [#209 — dungeon material identity](https://github.com/ninjun42215-gif/KindleWake/pull/209), stacked on #169.
+- [#210 — README checkpoint correction](https://github.com/ninjun42215-gif/KindleWake/pull/210), documentation-only.
+- [#207 — regional watchdog trigger coverage](https://github.com/ninjun42215-gif/KindleWake/pull/207), successful 100-check headless validation documented above.
+- [#170 — lethal status battle-turn recovery](https://github.com/ninjun42215-gif/KindleWake/pull/170), review for combat soft-lock recovery.
+- [#174 — equipment enhancement stat scaling](https://github.com/ninjun42215-gif/KindleWake/pull/174), review for enhanced equipment bonus correctness and legacy records.
+- [#182 — governor stat bonuses](https://github.com/ninjun42215-gif/KindleWake/pull/182), review realm income/stability effects and caps.
+- [#193](https://github.com/ninjun42215-gif/KindleWake/pull/193), [#196](https://github.com/ninjun42215-gif/KindleWake/pull/196) and [#200](https://github.com/ninjun42215-gif/KindleWake/pull/200) cover personality, rune AP and campaign numeric/save integrity. Check dependencies and exact heads; do not duplicate them.
 
-Complete a fresh, reviewed regional trading vertical slice only after mapping current region IDs, market locations, player cargo inventory, tariff ownership and route unlock flags. Keep the first increment limited to safe local buy/sell transactions and save/load persistence; add caravans, route travel and smuggling only after their authority, destination and story-gate rules are testable.
+The repository has 215 branch refs across the three branch-search pages. Many are historical, stacked or divergent. Branch existence is not evidence of a merge-ready feature. In particular, inspect parent/base relationships before using any `art/*`, `qa/*`, `feature/*` or `fix/*` branch. Never bulk-merge stale branches.
 
-For full context, read `Kindlewake/docs/SESSION_HANDOFF.md`, `Kindlewake/docs/GDD.md`, `Kindlewake/docs/PRODUCTION_AUDIT_2026-11-10.md`, and `Kindlewake/docs/CORE_ENGINEERING_HANDOFF_2026-11-16.md`.
+## Engineering workflow
+
+1. Inspect live main SHA, all relevant open PRs, branch/base relationships, recent commits, changed files, workflow runs and handoff notes.
+2. Search for an existing implementation before starting a feature. Do not collide with QA or visual branches.
+3. Create a dedicated branch from the verified current main (or the explicitly required parent for a stacked PR). Never write directly to main.
+4. Keep each change narrow. Preserve story, authored content, JSON contracts, save schema and player data. Add regression tests for behavior and legacy saves.
+5. Run the Godot 4.2.2 clean import before script-based tests so global `class_name` registration exists; then run the relevant focused test and the full strict suite.
+6. Require Build Android APK, Project Health Audit, Workflow YAML Lint and Version Sync on the exact PR head when those workflows apply. Recheck after every documentation commit because it changes the head SHA.
+7. Inspect Android logs/screenshots and distinguish import, headless tests, APK export, emulator rendering, process survival and physical-device gameplay. Never infer one from another.
+8. Open/update a reviewable PR with exact commits, changed files, rationale, tests, risks and parent dependencies. Keep it draft until evidence and human review justify readiness.
+9. Never merge, force-push, delete branches, change repository settings, expose secrets or perform destructive migrations.
+10. After meaningful work, update the continuation handoff with exact source SHA and verified evidence.
+
+## Recommended next sequence
+
+1. Continue issue #211 with a minimal-scene versus title-scene GLES3 reproduction and capture the exact failing generated shader/uniform declaration.
+2. Re-run the regional architecture/dungeon chain after the #212 assertion adjustment; confirm the actual Godot suite, then perform editor screenshots and mobile-size walkthroughs.
+3. Review existing combat #170, equipment #174, governor #182 and save/rune/personality PRs for dependency-safe integration rather than creating duplicate systems.
+4. Complete physical Android campaign QA, including save/Continue after force-stop.
+5. Reconcile `docs/SESSION_HANDOFF.md`, the README and design/production notes against the live main SHA when their owners' current PRs are understood.
+
+## Source of truth
+
+- Repository: https://github.com/ninjun42215-gif/KindleWake
+- Main commit inspected: https://github.com/ninjun42215-gif/KindleWake/commit/13f66ec19476c9af5ed2b5c81af95e4d8a026876
+- Android renderer issue: https://github.com/ninjun42215-gif/KindleWake/issues/211
+- Actions: https://github.com/ninjun42215-gif/KindleWake/actions
+
+This document supersedes its stale November 16 checkpoint. Historical notes elsewhere in the repository remain historical unless independently revalidated against the current exact commit.
