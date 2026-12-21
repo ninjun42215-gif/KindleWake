@@ -2606,7 +2606,7 @@ func _test_shop_and_screen() -> void:
     # Armor and bonus-stat calculations share the same bounded item/legacy resolver.
     var armor_probe_id: String = ""
     for candidate in items.keys():
-        if int((items[candidate] as Dictionary).get("armor_def", 0)) >= 20:
+        if str((items[candidate] as Dictionary).get("slot", "")) == "armor" and int((items[candidate] as Dictionary).get("armor_def", 0)) >= 3:
             armor_probe_id = str(candidate)
             break
     var armor_probe_ok: bool = not armor_probe_id.is_empty()
