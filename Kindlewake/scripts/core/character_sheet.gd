@@ -82,7 +82,7 @@ static func from_def(char_id: String, def: Dictionary):
         s.natural_def = int(def.get("armor_def", 0))
         s.natural_res = int(def.get("armor_res", 0))
         s.fallback_weapon_id = str(def.get("weapon_id", ""))
-    s.enhancements = (def.get("enhancements", {}) as Dictionary).duplicate(true)
+    s.enhancements = _normalize_enhancements(def.get("enhancements", {}))
     s.reward = (def.get("reward", {}) as Dictionary).duplicate()
     var sg: Dictionary = def.get("sigils", {})
     for group in SIGIL_GROUPS:
@@ -113,13 +113,43 @@ func weapon_id(items: Dictionary) -> String:
     return fallback_weapon_id
 
 
+static func _clamp_enhancement_value(value: Variant) -> int:
+    if typeof(value) == TYPE_INT:
+        return clampi(int(value), 0, 15)
+    if typeof(value) == TYPE_FLOAT and is_finite(float(value)):
+        return clampi(int(value), 0, 15)
+    return 0
+
+
+static func _normalize_enhancements(value: Variant) -> Dictionary:
+    var normalized: Dictionary = {}
+    if typeof(value) != TYPE_DICTIONARY:
+        return normalized
+    for raw_key in value.keys():
+        var key: String = str(raw_key)
+        var raw_value: Variant = value[raw_key]
+        if key.is_empty():
+            continue
+        if typeof(raw_value) == TYPE_INT or (typeof(raw_value) == TYPE_FLOAT and is_finite(float(raw_value))):
+            normalized[key] = _clamp_enhancement_value(raw_value)
+    return normalized
+
+
+## Effective enhancement for the currently equipped item, with legacy slot-key fallback.
+func enhancement_level(slot: String) -> int:
+    var item_key: String = slot + "|" + item_in(slot)
+    if enhancements.has(item_key):
+        return _clamp_enhancement_value(enhancements[item_key])
+    return _clamp_enhancement_value(enhancements.get(slot, 0))
+
+
 ## {"def": int, "res": int} summed over every equipped item (plus natural armor).
 func armor_totals(items: Dictionary) -> Dictionary:
     var d: int = natural_def
     var r: int = natural_res
     for slot in SLOTS:
         var it: Dictionary = items.get(item_in(slot), {})
-        var enhance_mult := 1.0 + float(int(enhancements.get(slot + "|" + item_in(slot), 0))) * 0.05
+        var enhance_mult := 1.0 + float(enhancement_level(slot)) * 0.05
         d += int(round(float(it.get("armor_def", 0)) * enhance_mult))
         r += int(round(float(it.get("armor_res", 0)) * enhance_mult))
     return {"def": d, "res": r}
@@ -131,11 +161,8 @@ func total_stats(items: Dictionary, sdefs: Dictionary = {}, trait_defs: Dictiona
     for slot in SLOTS:
         var it: Dictionary = items.get(item_in(slot), {})
         var bonus: Dictionary = it.get("bonus", {})
-        var enhancement_key: String = slot + "|" + item_in(slot)
-        # Enhancements belong to the equipped item, not merely the slot. Keep the
-        # legacy slot-only fallback so older character sheets retain their bonuses.
-        var enhancement_level: int = clampi(int(enhancements.get(enhancement_key, enhancements.get(slot, 0))), 0, 15)
-        var enhance_mult := 1.0 + float(enhancement_level) * 0.05
+        var level: int = enhancement_level(slot)
+        var enhance_mult := 1.0 + float(level) * 0.05
         for k in bonus.keys():
             t[str(k)] = int(t.get(str(k), 0)) + int(round(float(bonus[k]) * enhance_mult))
         if slot == "weapon":
@@ -441,7 +468,7 @@ static func from_dict(d: Dictionary):
     s.natural_res = int(d.get("natural_res", 0))
     s.fallback_weapon_id = str(d.get("fallback_weapon_id", ""))
     s.reward = (d.get("reward", {}) as Dictionary).duplicate()
-    s.enhancements = (d.get("enhancements", {}) as Dictionary).duplicate(true)
+    s.enhancements = _normalize_enhancements(d.get("enhancements", {}))
     var sg: Dictionary = d.get("sigils", {})
     for group in SIGIL_GROUPS:
         var arr: Array = []
