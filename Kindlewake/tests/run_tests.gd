@@ -2631,6 +2631,10 @@ func _test_shop_and_screen() -> void:
     check(int(restored_enhancements.enhancements.get("armor|" + armor_probe_id, -1)) == 15 and int(restored_enhancements.enhancements.get("weapon|arming_sword", -1)) == 0, "restored enhancement levels clamp excessive and negative values")
     check(int(restored_enhancements.enhancements.get("accessory1", -1)) == 7 and not restored_enhancements.enhancements.has("accessory2") and not restored_enhancements.enhancements.has("accessory3"), "restoration preserves valid legacy levels and drops non-finite or non-numeric enhancement values")
     check(restored_enhancements.enhancement_level("armor") == 15 and restored_enhancements.enhancement_level("weapon") == 0, "armor and weapon derived values use the normalized enhancement resolver")
+    var malformed_definition: Dictionary = (gd.characters["torren"] as Dictionary).duplicate(true)
+    malformed_definition["enhancements"] = {"weapon|arming_sword": 99, "armor": -2, "accessory1": "invalid"}
+    var normalized_definition: CharacterSheetScript = CharacterSheetScript.from_def("torren", malformed_definition)
+    check(int(normalized_definition.enhancements.get("weapon|arming_sword", -1)) == 15 and int(normalized_definition.enhancements.get("armor", -1)) == 0 and not normalized_definition.enhancements.has("accessory1"), "character definitions normalize malformed enhancement levels before gameplay")
 
     check(ShopSystem.sell_item(ps, "arming_sword", db, shop) != "", "gear that is only equipped (not in the bag) cannot be sold")
     check(ShopSystem.sell_item(ps, "dunmarrow_signet", db, shop) == "That cannot be sold.", "heirlooms cannot be sold")
