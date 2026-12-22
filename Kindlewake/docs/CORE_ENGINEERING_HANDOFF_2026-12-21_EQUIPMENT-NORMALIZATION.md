@@ -25,3 +25,12 @@ No save-schema change or destructive migration. Existing valid integer enhanceme
 ## Verification
 
 Changes are committed for exact-head GitHub Actions validation. No local Godot executable was available in this automation context, so no local runtime result is claimed. This PR is intentionally stacked on #174; review and integrate #174 first, then validate this follow-up against the resulting parent. Android physical-device qualification remains separate.
+
+
+## Exact-head follow-up correction — 2026-12-22
+
+A final source review found and corrected a GDScript expression in `CharacterSheet.total_stats()`: the weapon enhancement bonus now uses the loop's resolved integer `level` (`level * 5`) rather than the `enhancement_level` method identifier. This keeps weapon power on the same bounded +0..+15 value used for the other equipped-item bonuses.
+
+- Fix commit: `c2465c53c9acf44a5a8d88d1c68460077ba5fb1c`.
+- Exact-head Godot validation is pending; do not treat the preceding YAML-lint-only workflow as gameplay validation.
+- No save-schema or player-save changes.
