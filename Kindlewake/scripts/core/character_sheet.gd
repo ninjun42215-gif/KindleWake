@@ -166,7 +166,7 @@ func total_stats(items: Dictionary, sdefs: Dictionary = {}, trait_defs: Dictiona
         for k in bonus.keys():
             t[str(k)] = int(t.get(str(k), 0)) + int(round(float(bonus[k]) * enhance_mult))
         if slot == "weapon":
-            t["weapon_power_pct"] = int(t.get("weapon_power_pct", 0)) + enhancement_level * 5
+            t["weapon_power_pct"] = int(t.get("weapon_power_pct", 0)) + level * 5
     var mods: Dictionary = sigil_mods(items, sdefs)
     for k in mods.keys():
         var key: String = str(k)
