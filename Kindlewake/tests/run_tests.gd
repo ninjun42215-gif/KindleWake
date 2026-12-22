@@ -2603,6 +2603,39 @@ func _test_shop_and_screen() -> void:
     var weapon_enhanced_stats: Dictionary = enhancement_probe.total_stats(items)
     check(int(weapon_enhanced_stats.get("weapon_power_pct", 0)) == int(weapon_unenhanced_stats.get("weapon_power_pct", 0)) + 15, "weapon enhancement still grants five percent power per level")
 
+    # Armor and bonus-stat calculations share the same bounded item/legacy resolver.
+    var armor_probe_id: String = ""
+    for candidate in items.keys():
+        if str((items[candidate] as Dictionary).get("slot", "")) == "armor" and int((items[candidate] as Dictionary).get("armor_def", 0)) >= 3:
+            armor_probe_id = str(candidate)
+            break
+    var armor_probe_ok: bool = not armor_probe_id.is_empty()
+    if armor_probe_ok:
+        enhancement_probe.equipment["armor"] = armor_probe_id
+        enhancement_probe.enhancements.clear()
+        var armor_before: Dictionary = enhancement_probe.armor_totals(items)
+        enhancement_probe.enhancements["armor|" + armor_probe_id] = 15
+        var armor_after: Dictionary = enhancement_probe.armor_totals(items)
+        armor_probe_ok = int(armor_after["def"]) > int(armor_before["def"])
+    check(armor_probe_ok, "item-keyed armor enhancement increases defense through the shared resolver")
+
+    var malformed_sheet: Dictionary = enhancement_probe.to_dict()
+    malformed_sheet["enhancements"] = {
+        "armor|" + armor_probe_id: 99,
+        "weapon|arming_sword": -4,
+        "accessory1": 7,
+        "accessory2": "not-a-number",
+        "accessory3": INF
+    }
+    var restored_enhancements: CharacterSheetScript = CharacterSheetScript.from_dict(malformed_sheet)
+    check(int(restored_enhancements.enhancements.get("armor|" + armor_probe_id, -1)) == 15 and int(restored_enhancements.enhancements.get("weapon|arming_sword", -1)) == 0, "restored enhancement levels clamp excessive and negative values")
+    check(int(restored_enhancements.enhancements.get("accessory1", -1)) == 7 and not restored_enhancements.enhancements.has("accessory2") and not restored_enhancements.enhancements.has("accessory3"), "restoration preserves valid legacy levels and drops non-finite or non-numeric enhancement values")
+    check(restored_enhancements.enhancement_level("armor") == 15 and restored_enhancements.enhancement_level("weapon") == 0, "armor and weapon derived values use the normalized enhancement resolver")
+    var malformed_definition: Dictionary = (gd.characters["torren"] as Dictionary).duplicate(true)
+    malformed_definition["enhancements"] = {"weapon|arming_sword": 99, "armor": -2, "accessory1": "invalid"}
+    var normalized_definition: CharacterSheetScript = CharacterSheetScript.from_def("torren", malformed_definition)
+    check(int(normalized_definition.enhancements.get("weapon|arming_sword", -1)) == 15 and int(normalized_definition.enhancements.get("armor", -1)) == 0 and not normalized_definition.enhancements.has("accessory1"), "character definitions normalize malformed enhancement levels before gameplay")
+
     check(ShopSystem.sell_item(ps, "arming_sword", db, shop) != "", "gear that is only equipped (not in the bag) cannot be sold")
     check(ShopSystem.sell_item(ps, "dunmarrow_signet", db, shop) == "That cannot be sold.", "heirlooms cannot be sold")
     # Use a sigil that is actually stocked by the starter merchant.
