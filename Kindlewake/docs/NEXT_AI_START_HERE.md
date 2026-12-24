@@ -5,7 +5,17 @@
 **Live main SHA inspected:** `13f66ec19476c9af5ed2b5c81af95e4d8a026876` (19 November 2026)  
 **Engine:** Godot 4.2.2 · GL Compatibility · Android  
 **Game / Android version:** `0.12.0 / 1200` · **Save schema:** `4` · **Level cap:** `250`  
-**Checkpoint refreshed:** 17 December 2026
+**Checkpoint refreshed:** 24 December 2026
+
+## Live audit refresh — 24 December 2026
+
+- The live default branch is still `main` at `13f66ec19476c9af5ed2b5c81af95e4d8a026876`. The latest main commit is dated 19 November 2026; repository metadata records the latest push to any branch on 23 December 2026. Do not confuse feature-branch activity with a mainline update.
+- The repository currently has **75 open pull requests** and **218 branch refs** across three branch-listing pages. Many PRs are stacked or archival; inspect exact base/head SHAs and dependencies rather than treating the total as merge-ready work.
+- Equipment follow-up [PR #215](https://github.com/ninjun42215-gif/KindleWake/pull/215) is open/draft at `f7a8bf474e8c44120b76ff5d9e3fc87fbdddb9f9`, based on the exact head of parent [PR #174](https://github.com/ninjun42215-gif/KindleWake/pull/174) (`4c4400d8565e02d9c6cad23e580c85b7c4c1c263`). PR #174 remains open/draft and targets main. Keep this dependency order; do not retarget or merge the child directly to main.
+- Exact-head checks on #215 currently show **two successful Workflow YAML Lint runs only** (22 December 2026). The commit status is pending with no status contexts; no Godot gameplay suite, Android APK, scene-smoke or physical-device result exists for this exact head. Do not describe equipment normalization as runtime-validated.
+- The latest main-SHA workflow records found are Safe Auto Merge skips and Workflow YAML Lint successes through 17 December 2026. No current-main Android build result was found in the retrieved run list. Re-run/locate the full required exact-SHA gates before treating main as freshly build-verified.
+- The feature branch source inspection confirms the shared enhancement resolver is used for armor and bonus statistics, with the resolved integer used for weapon power; malformed enhancement values are normalized in character construction and restoration. Runtime correctness remains unproven until Godot 4.2.2 import and strict tests run on the exact head.
+- Physical Android QA remains a separate release gate. Preserve the established offline-only design, GL Compatibility renderer, version `0.12.0 / 1200`, save schema `4` and level cap `250`; no save migration or production release was performed in this audit.
 
 > This is a repository-state handoff, not a claim that the current main build is Android release-certified. Always recheck exact-head GitHub Actions before relying on a build result.
 
