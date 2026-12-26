@@ -2636,6 +2636,25 @@ func _test_shop_and_screen() -> void:
     var normalized_definition: CharacterSheetScript = CharacterSheetScript.from_def("torren", malformed_definition)
     check(int(normalized_definition.enhancements.get("weapon|arming_sword", -1)) == 15 and int(normalized_definition.enhancements.get("armor", -1)) == 0 and not normalized_definition.enhancements.has("accessory1"), "character definitions normalize malformed enhancement levels before gameplay")
 
+    # A valid schema-4 character-sheet round trip must preserve both modern
+    # item-keyed and legacy slot-keyed enhancement records and their derived stats.
+    enhancement_probe.enhancements.clear()
+    enhancement_probe.enhancements["armor|" + armor_probe_id] = 11
+    enhancement_probe.equipment["accessory1"] = "unique_starfall_charm"
+    enhancement_probe.enhancements["accessory1|unique_starfall_charm"] = 8
+    enhancement_probe.enhancements["accessory1"] = 6
+    var roundtrip_stats_before: Dictionary = enhancement_probe.total_stats(items)
+    var roundtrip_armor_before: Dictionary = enhancement_probe.armor_totals(items)
+    var roundtrip_sheet: CharacterSheetScript = CharacterSheetScript.from_dict(enhancement_probe.to_dict())
+    check(int(roundtrip_sheet.enhancements.get("armor|" + armor_probe_id, -1)) == 11 and int(roundtrip_sheet.enhancements.get("accessory1|unique_starfall_charm", -1)) == 8 and int(roundtrip_sheet.enhancements.get("accessory1", -1)) == 6, "save round trip preserves composite and legacy equipment enhancement entries")
+    check(roundtrip_sheet.total_stats(items) == roundtrip_stats_before and roundtrip_sheet.armor_totals(items) == roundtrip_armor_before, "save round trip preserves derived equipment stats")
+
+    # Finite fractional values intentionally truncate toward zero before clamping.
+    var fractional_sheet: Dictionary = enhancement_probe.to_dict()
+    fractional_sheet["enhancements"] = {"accessory1": 2.9, "accessory2": -0.5}
+    var fractional_restore: CharacterSheetScript = CharacterSheetScript.from_dict(fractional_sheet)
+    check(int(fractional_restore.enhancements.get("accessory1", -1)) == 2 and int(fractional_restore.enhancements.get("accessory2", -1)) == 0, "finite fractional enhancement levels truncate toward zero then clamp to the established range")
+
     check(ShopSystem.sell_item(ps, "arming_sword", db, shop) != "", "gear that is only equipped (not in the bag) cannot be sold")
     check(ShopSystem.sell_item(ps, "dunmarrow_signet", db, shop) == "That cannot be sold.", "heirlooms cannot be sold")
     # Use a sigil that is actually stocked by the starter merchant.
