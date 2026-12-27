@@ -34,3 +34,31 @@ This supersedes the earlier pending/failed validation notes for the dungeon bran
 - Keep the GLES3/SwiftShader startup issue tracked separately in issue #211.
 
 No third-party asset pack was added. Dungeon art remains original procedural Godot drawing. Main was not modified; no merge or force-push was performed.
+
+
+## Live integration audit — 2026-12-27
+
+Repository state was rechecked against the live GitHub API on 2026-12-27. This addendum records current coordination facts; it does not change runtime code or tests.
+
+### Current refs and CI
+
+- PR #209 remains open/draft on `art/dungeon-floor-identity-2026-12-14`, head `73898f07f0af6b6e9ae36028e68db5220c152a58`, based on PR #169's architecture branch. Exact-head workflows remain green: [Dungeon Environment Art Validation #51265087076](https://github.com/ninjun42215-gif/KindleWake/actions/runs/51265087076) and [Workflow YAML Lint #51265087028](https://github.com/ninjun42215-gif/KindleWake/actions/runs/51265087028).
+- The current equipment regression child, PR #216, is open/draft at `d90b12ac15db3d14339c4193fff1e4c97340d218`, stacked on #215 → #174. It modifies `Kindlewake/tests/run_tests.gd` and adds save-roundtrip assertions for composite and legacy enhancement keys plus fractional truncation/clamping. Its exact-head workflow lookup currently returns YAML lint only ([#51892632598](https://github.com/ninjun42215-gif/KindleWake/actions/runs/51892632598)); Godot import and strict-suite validation are still pending. Do not treat the shared test file as reconciled or #216 as runtime-validated.
+- The Android workflow-hardening PR #164 remains open/draft at `f6a4fb0b9ce3b653f96d146aef9022bcca558fb2`. Its documented exact-head checks passed on 2026-11-26, including API 35 Google APIs x86_64 emulator title/menu OCR, resumed Godot activity and renderer/logcat guards. This is historical CI evidence, not a fresh 2026-12-27 run, production signing, or physical-device qualification.
+
+### Shared-file integration rule
+
+PRs #209, #212, #215 and #216 all touch `Kindlewake/tests/run_tests.gd`. Preserve all independent assertions when reconciling; do not replace the file from one branch wholesale. Keep the equipment chain ordered #174 → #215 → #216. Keep the visual architecture chain ordered #167 → #169 → #209. Run the combined Godot 4.2.2 import and strict suite after integration.
+
+### Asset and runtime audit notes
+
+- The main-branch asset provenance ledger is `Kindlewake/data/asset_provenance.json`; the human-readable inventory is `Kindlewake/data/asset_manifest.md` and credits are `Kindlewake/assets/art/CREDITS.md`.
+- The ledger's recorded update date is 2026-11-19. Reconcile it with later visual work before any new release; in particular, PR #167's original settlement detail atlas uses a dedicated provenance sidecar because PR #157 was editing shared inventory/credits at the time. Do not mark that atlas as centrally reconciled until the ledger and credits are updated on a coordinated branch.
+- The asset manifest describes painterly medieval realism translated into readable 2D/isometric presentation and explicitly keeps the seven-continent atlas distinct from seven fully playable continents. Preserve that distinction.
+- The main tree contains an optional sprite-pack intake directory. It is not an approved runtime library. Do not import an archive until its exact contents, author, commercial/modification/redistribution rights, dimensions, texture cost and Godot 4.2 import behavior are reviewed.
+
+### Visual acceptance remains open
+
+No new editor screenshots or ten-dungeon interaction walkthrough were available in this audit. No Android frame-time, GPU-memory, thermal or physical-device measurement was performed. The current headless CI pass is not a substitute for these checks. Keep PR #209 draft and stacked until parent architecture dependencies and combined test-file changes are reconciled.
+
+No story, lore, map data, gameplay, save schema, player saves, assets, project version, workflows, permissions or Android signing settings were changed in this addendum. No merge, force-push, branch deletion or main-branch write.
