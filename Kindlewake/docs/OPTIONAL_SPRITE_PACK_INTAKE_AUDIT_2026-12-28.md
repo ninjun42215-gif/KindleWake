@@ -72,3 +72,31 @@ If any of the first three rights checks cannot be established, keep the archive 
 ## Next acceptance step
 
 Review the archive origins and licences from authoritative sources, then update the central manifest/provenance/credits in coordination with active art PR #157. Only after rights review should an individual, justified subset be extracted, optimized, integrated into an existing runtime scene, and validated with Godot import plus Android visual/performance evidence.
+
+
+## Production update — 29 December 2026
+
+### Exact-head CI review
+
+Reviewed PR #217 head `e3460d9b557007a7c722e428efc033ca1ecdcfe3` and its pull-request workflows:
+
+- Project Health Audit run [52239181078](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52239181078): passed.
+- Version Sync run [52239181201](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52239181201): passed.
+- Workflow YAML Lint run [52239181118](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52239181118): passed.
+- Android APK run [52239181195](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52239181195): failed at emulator install/launch process-liveness. Godot import, headless scene smoke, strict tests, APK export and APK artifact upload completed successfully first.
+
+The emulator log review in QA PR #214 reports a black screenshot and a GLES3 shader-link error: fragment shader active uniforms exceeded `GL_MAX_FRAGMENT_UNIFORM_VECTORS` (261). It also reports a global shader-variable buffer-size warning above the emulator-reported 16384-byte maximum. See [QA evidence/comment on PR #214](https://github.com/ninjun42215-gif/KindleWake/pull/214#issuecomment-8146846666) and [the exact failed run's diagnostic artifact](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52239181195/artifacts/18026882616).
+
+The job log separately shows malformed `cmd overlay enable-exclusive` shell output. Do not treat that warning as the proven cause of the renderer failure. The app initially reports Android activity launch status `ok`, then is no longer alive at the 30-second process check. This is emulator evidence, not physical-device evidence.
+
+No renderer setting or shader was changed in this asset-audit PR. The offending shader/material/light path still needs isolation on the same API 35 SwiftShader target before a runtime fix is proposed.
+
+### Asset-ledger documentation conflict found
+
+The main-branch `Kindlewake/data/asset_provenance.json` currently records `voxel-building-packs` as `used_in_game: false` and `release_blocker: false`. However, `Kindlewake/docs/PROJECT_HEALTH_AUDIT.md` says the voxel building packs are a used pack with unverified rights and remain a release blocker.
+
+These statements conflict. Reconcile the health-audit prose with the authoritative runtime references and current provenance ledger; do not resolve the discrepancy by changing the ledger to mark assets unused unless runtime references and the health-audit implementation support that conclusion. This is separate from the 26 optional archives, which remain unverified and unused.
+
+### Scope reaffirmed
+
+This update is documentation-only. No archive was extracted/imported; no scene, renderer, gameplay, save, project setting, Android permission, or asset import configuration changed. The PR remains draft pending review, central-ledger coordination with PR #157, and Android runtime investigation.
