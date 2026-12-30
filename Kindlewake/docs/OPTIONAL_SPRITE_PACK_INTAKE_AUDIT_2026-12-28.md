@@ -106,7 +106,7 @@ This update is documentation-only. No archive was extracted/imported; no scene, 
 
 ### Exact current PR head and workflow results
 
-The current PR #217 head is `8d84cdb7bc720b336040776c09092006ec1e643f`. The GitHub Actions records for the pull-request event show:
+At the start of this 30 December revalidation, PR #217 head was `8d84cdb7bc720b336040776c09092006ec1e643f`. The GitHub Actions records for that head's pull-request event show:
 
 - [Workflow YAML Lint #52468341434](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52468341434): **passed**.
 - [Project Health Audit #52468341349](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52468341349): **passed**.
@@ -127,3 +127,8 @@ These are headless/CI results. They do not replace editor screenshots, a ten-map
 ### Scope reaffirmed
 
 No optional archive was extracted, imported or licensed by this revalidation. No runtime code, scenes, asset files, project settings, save data or Android permissions changed. Main was not modified. Keep this PR draft until its documentation is reviewed and the separate visual/runtime acceptance gates are satisfied.
+
+
+### Follow-up documentation commit
+
+This 30 December revalidation was committed as `b715b2c70d596472ac9fc0867780d9a809888b26` ([commit](https://github.com/ninjun42215-gif/KindleWake/commit/b715b2c70d596472ac9fc0867780d9a809888b26)). The GitHub workflow-run lookup for that documentation commit returned no push or pull-request runs at the time of inspection. Therefore the four workflow results above are explicitly tied to the preceding head `8d84cdb7bc720b336040776c09092006ec1e643f`, not represented as checks on this follow-up commit. The update changes documentation only.
