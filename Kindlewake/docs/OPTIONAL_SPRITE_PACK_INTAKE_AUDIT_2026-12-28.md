@@ -100,3 +100,30 @@ These statements conflict. Reconcile the health-audit prose with the authoritati
 ### Scope reaffirmed
 
 This update is documentation-only. No archive was extracted/imported; no scene, renderer, gameplay, save, project setting, Android permission, or asset import configuration changed. The PR remains draft pending review, central-ledger coordination with PR #157, and Android runtime investigation.
+
+
+## Production revalidation — 30 December 2026
+
+### Exact current PR head and workflow results
+
+The current PR #217 head is `8d84cdb7bc720b336040776c09092006ec1e643f`. The GitHub Actions records for the pull-request event show:
+
+- [Workflow YAML Lint #52468341434](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52468341434): **passed**.
+- [Project Health Audit #52468341349](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52468341349): **passed**.
+- [Synchronize Project Version #52468341467](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52468341467): **passed**.
+- [Build Android APK #52468341489](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52468341489): **failed** at the emulator install/launch process-liveness step. Godot import, headless scene smoke, strict tests, APK export and APK upload completed successfully before that step. The release-attachment job was skipped.
+
+The workflow result is not Android visual acceptance. The failure remains associated with the open [Issue #211](https://github.com/ninjun42215-gif/KindleWake/issues/211); no renderer fix or physical-device qualification is claimed by this PR.
+
+### Related visual branch revalidation
+
+[PR #209](https://github.com/ninjun42215-gif/KindleWake/pull/209) remains open and draft, based on PR #169, which depends on PR #167. Its exact recorded head `e646afcab7b4e183b78b604050c151cfc54b17e2` has successful pull-request workflows:
+
+- [Dungeon Environment Art Validation #52068476563](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52068476563): **passed**.
+- [Workflow YAML Lint #52068476534](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52068476534): **passed**.
+
+These are headless/CI results. They do not replace editor screenshots, a ten-map interaction walkthrough, mobile viewport review or physical Android testing. Preserve the dependency order #167 → #169 → #209.
+
+### Scope reaffirmed
+
+No optional archive was extracted, imported or licensed by this revalidation. No runtime code, scenes, asset files, project settings, save data or Android permissions changed. Main was not modified. Keep this PR draft until its documentation is reviewed and the separate visual/runtime acceptance gates are satisfied.
