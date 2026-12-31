@@ -132,3 +132,37 @@ No optional archive was extracted, imported or licensed by this revalidation. No
 ### Follow-up documentation commit
 
 This 30 December revalidation was committed as `b715b2c70d596472ac9fc0867780d9a809888b26` ([commit](https://github.com/ninjun42215-gif/KindleWake/commit/b715b2c70d596472ac9fc0867780d9a809888b26)). The GitHub workflow-run lookup for that documentation commit returned no push or pull-request runs at the time of inspection. Therefore the four workflow results above are explicitly tied to the preceding head `8d84cdb7bc720b336040776c09092006ec1e643f`, not represented as checks on this follow-up commit. The update changes documentation only.
+
+
+## Production revalidation — 31 December 2026
+
+### Live repository and PR state
+
+The live repository still reports `main` at `13f66ec19476c9af5ed2b5c81af95e4d8a026876` (the 19 November 2026 main commit). PR #217 remains open and draft on `art/optional-asset-provenance-audit-2026-12-28`, head `79d077f606f16c7f0383c237a77cb360cf4ed23f`. The branch compares as 5 commits ahead / 0 behind main; its diff remains limited to this intake audit and the project-health documentation correction. No merge or main write was performed.
+
+### Exact-head workflows — PR #217
+
+GitHub's pull-request workflow-run listing for head `79d077f606f16c7f0383c237a77cb360cf4ed23f` returned:
+
+- [Synchronize Project Version #52693744343](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52693744343): **passed**.
+- [Project Health Audit #52693744357](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52693744357): **passed**.
+- [Workflow YAML Lint #52693744367](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52693744367): **passed**.
+- [Build Android APK #52693744361](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52693744361): **failed** at emulator runtime/process-liveness. Import, scene smoke (20 scenes / zero failures), strict tests (1,009 checks / zero failures), balance report, APK export and signature validation completed first. The captured emulator frame is black and the log contains the repeated GLES3 fragment-uniform link failure documented in [Issue #211](https://github.com/ninjun42215-gif/KindleWake/issues/211).
+
+These are exact-head workflow results for the current PR head; they do not constitute Android visual acceptance or physical-device qualification.
+
+### 31 December source-audit update for Android issue #211
+
+The latest issue comment, posted 31 December, reports a recursive main-tree review: 398 entries, no standalone `.gdshader`, `.shader`, `.tres`, or `.material` resources, and inconclusive GitHub code-search results for shader/global-uniform terms. `project.godot` selects GL Compatibility for desktop and mobile and has no explicit global shader buffer override. Inline scene resources and engine-generated CanvasItem shader variants remain possible; the failing shader/material specialization has not been isolated.
+
+Do not lower the global shader buffer setting, change renderers, strip scene content, or claim a fix until the generated shader variant is captured and reproduced. The emulator overlay-command warning remains a separate runner defect. No shader, renderer, scene, gameplay or project-setting change is made by this art-intake PR.
+
+See [31 December engineering audit comment](https://github.com/ninjun42215-gif/KindleWake/issues/211#issuecomment-8242468926).
+
+### Visual branch evidence and acceptance gap
+
+[PR #209](https://github.com/ninjun42215-gif/KindleWake/pull/209) remains open/draft on the architecture dependency chain #167 → #169 → #209. Its recorded head `e646afcab7b4e183b78b604050c151cfc54b17e2` has successful [Dungeon Environment Art Validation #52068476563](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52068476563) and [Workflow YAML Lint #52068476534](https://github.com/ninjun42215-gif/KindleWake/actions/runs/52068476534). These are headless CI results only. No in-editor screenshots, visual walkthrough, mobile viewport review or physical-device test was performed in this run.
+
+### Scope
+
+This update is documentation-only. The 26 optional archives remain unverified and unused. No binary asset was extracted or imported; no runtime art, scene, script, data, save schema, import setting, renderer setting, Android permission or main-branch content was changed. No runtime or device verification is claimed.
